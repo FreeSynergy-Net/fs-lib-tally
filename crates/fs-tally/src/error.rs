@@ -1,6 +1,6 @@
 //! Errors of the decision methods.
 //!
-//! Pattern: Newtype-free error enum (one variant per refusal; nothing is ever guessed).
+//! Pattern: none (error list) – one variant per refusal; nothing is ever guessed.
 
 /// Why a set of ballots could not be evaluated.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
