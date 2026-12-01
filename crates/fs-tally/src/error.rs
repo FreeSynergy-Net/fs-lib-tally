@@ -4,6 +4,7 @@
 
 /// Why a set of ballots could not be evaluated.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// The ballot form does not fit the method.
     #[error("method {method} does not accept a {ballot} ballot")]

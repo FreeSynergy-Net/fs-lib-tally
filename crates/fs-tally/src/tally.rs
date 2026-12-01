@@ -4,6 +4,7 @@
 
 /// The result of one choice.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct OptionResult {
     /// Choice id.
     pub choice: String,
@@ -15,6 +16,7 @@ pub struct OptionResult {
 
 /// The outcome of evaluating ballots under one method.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Tally {
     /// Winning choice ids; empty when nothing is decided.
     pub winners: Vec<String>,

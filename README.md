@@ -6,7 +6,7 @@
 
 ## What it can do today
 
-Latest tag: none yet. The version in this tree is `0.0.1`.
+Latest tag: `v0.0.1`. The version in this tree is `0.1.0` (the first version in the registry `freesynergy`; use `fs-tally` with `version = "0.1"` with `registry = "freesynergy"`).
 
 Four ballot forms: one choice, several approved choices, a ranking, a score per choice. Ten methods:
 
@@ -58,7 +58,7 @@ FreeSynergy is a family of programs that are free for everyone, forever, and tha
 
 ## Was heute geht
 
-Letzter Tag: noch keiner. Die Version in diesem Baum ist `0.0.1`.
+Letzter Tag: `v0.0.1`. Die Version in diesem Baum ist `0.1.0` (die erste Fassung in der Registry `freesynergy`).
 
 Vier Stimmzettel-Formen: eine Wahl, mehrere gebilligte Wahlen, eine Rangfolge, eine Punktzahl je Auswahl. Zehn Verfahren: Plurality (meiste Stimmen), Majority (mehr als die Hälfte), Supermajority (feste Mindest-Quote), Approval (meiste Zustimmungen), Score (höchste Punktsumme), Schulze (Beatpath), Instant Runoff (Letzter scheidet aus), Borda (Punkte nach Rang), Consent (kein schwerwiegender Einwand; Soziokratie) und Systemisches Konsensieren (geringster Widerstand, 0 bis 10). Quellen stehen in der englischen Tabelle oben.
 

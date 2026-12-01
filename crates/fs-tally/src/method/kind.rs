@@ -4,6 +4,7 @@
 
 /// A decision method.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Method {
     /// Most votes wins.
     Plurality,

@@ -4,6 +4,7 @@
 
 /// One voter's ballot, by choice id.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Ballot {
     /// One choice.
     Single(String),
