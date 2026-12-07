@@ -5,6 +5,8 @@
 //!
 //! Pattern: Strategy.
 
+use std::slice::from_ref;
+
 use fs_kernel_registry::Keyed;
 
 use super::read::{need_choices, scores};
@@ -22,8 +24,14 @@ impl Keyed for SystemicConsensing {
 }
 
 impl DecisionMethod for SystemicConsensing {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Scores(_))
+    fn check(&self, _arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()> {
+        scores(
+            "systemic consensing",
+            choices,
+            from_ref(ballot),
+            self.range(),
+        )
+        .map(drop)
     }
 
     fn range(&self) -> Option<(i32, i32)> {

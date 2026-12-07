@@ -2,6 +2,8 @@
 //!
 //! Pattern: Strategy.
 
+use std::slice::from_ref;
+
 use fs_kernel_registry::Keyed;
 
 use super::read::{need_choices, scores};
@@ -19,8 +21,8 @@ impl Keyed for Score {
 }
 
 impl DecisionMethod for Score {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Scores(_))
+    fn check(&self, _arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()> {
+        scores("score", choices, from_ref(ballot), self.range()).map(drop)
     }
 
     fn evaluate(
@@ -30,7 +32,7 @@ impl DecisionMethod for Score {
         ballots: &[Ballot],
     ) -> Result<Tally> {
         need_choices(choices)?;
-        let all = scores("score", choices, ballots, None)?;
+        let all = scores("score", choices, ballots, self.range())?;
         if all.is_empty() {
             return Ok(no_ballots(choices));
         }

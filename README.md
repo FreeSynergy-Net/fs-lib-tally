@@ -2,13 +2,13 @@
 
 **A building block. Ballots go in, a result comes out, and the code never keeps anything.**
 
-`fs-tally` is a small Rust library with ten counting methods for votes and decisions. You give it the choices and the ballots; it gives back who won, the number for every choice, the rank, and a plain-English note when nothing is decided or a tie needs reading. It has no storage, no clock and no network, so it can sit under a poll, a club ballot, a consent round or a date finder.
+`fs-tally` is a small Rust library with eleven counting methods for votes and decisions. You give it the choices and the ballots; it gives back who won, the number for every choice, the rank, and a plain-English note when nothing is decided or a tie needs reading. It has no storage, no clock and no network, so it can sit under a poll, a club ballot, a consent round or a date finder.
 
 ## What it can do today
 
-Latest tag: `v0.1.0`. The version in this tree is `0.2.0`; once it is in the registry `freesynergy`, use `fs-tally` with `version = "0.2"` and `registry = "freesynergy"`.
+Latest tag: `v0.1.0`. The version in this tree is `0.3.0`; once it is in the registry `freesynergy`, use `fs-tally` with `version = "0.3"` and `registry = "freesynergy"`.
 
-Four ballot forms: one choice, several approved choices, a ranking, a score per choice. Ten methods:
+Four ballot forms: one choice, several approved choices, a ranking, a score per choice. Eleven methods:
 
 | Method | Ballot form | What wins | Source |
 |---|---|---|---|
@@ -22,13 +22,14 @@ Four ballot forms: one choice, several approved choices, a ranking, a score per 
 | Borda | ranking | most points by position | Jean-Charles de Borda (1770) |
 | Consent | scores 1 (objection) or 0 | passes when nobody has a serious objection | sociocracy (Sociocracy 3.0 consent decision-making, CC BY-SA, described only) |
 | Systemic consensing | resistance 0 to 10 | least total resistance | Paulus and Schrotta, systemic consensing (SK-Prinzip), described only |
+| Availability (date poll) | per time window 0 (No), 1 (If needed), 2 (Yes) | suggests the window with the most commitments | own rule |
 
 Things to know:
 
-- A ballot with no content is not counted, whatever the method. A ballot form that does not fit the method is an error, never a guess.
+- A ballot with no content is not counted, whatever the method. A ballot the method cannot take (wrong form, unknown choice, a choice twice, a score outside its range) is an error that says why, never a guess; `check` answers the same for a single ballot.
 - Ties are never broken by chance: all tied winners are listed, or nothing is decided and the note says why.
 - `evaluate_with_held_back` takes the number of answers that exist but are not shown yet. If they could change a decided result, it says "not decided yet" instead of naming a winner.
-- Date rule (`availability`): for a date poll with the answers Yes, If needed, No. `count_answers` counts the three apart, `best_window` suggests the window with the most commitments (Yes plus If needed, no weighting), then fewer "If needed", then the earliest; it suggests nothing when nobody committed. A person decides; this only suggests. It is not yet a method of the registry.
+- Date rule (`availability`): for a date poll with the answers Yes, If needed, No. `count_answers` counts the three apart, `best_window` suggests the window with the most commitments (Yes plus If needed, no weighting), then fewer "If needed", then the earliest; it suggests nothing when nobody committed. A person decides; this only suggests. As a method of the registry it is `availability` (0 = No, 1 = If needed, 2 = Yes).
 - Tests: the Schulze example of the 45 voters from the literature, an independent brute-force reference implementation of Schulze checked against the library on many pseudo-random ballot sets, the Condorcet property, and regression tests from review.
 
 ## What it does not do
@@ -54,18 +55,18 @@ FreeSynergy is a family of programs that are free for everyone, forever, and tha
 
 **Ein Baustein. Stimmzettel gehen hinein, ein Ergebnis kommt heraus, und der Code speichert nichts.**
 
-`fs-tally` ist eine kleine Rust-Bibliothek mit zehn Zählverfahren für Abstimmungen und Beschlüsse. Man gibt die Auswahl und die Stimmzettel hinein und bekommt zurück, wer gewonnen hat, die Zahl je Auswahl, den Rang und einen Satz in einfachem Englisch (Hinweis), wenn nichts entschieden ist oder ein Gleichstand gelesen werden muss. Es gibt keinen Speicher, keine Uhr und kein Netz; darum passt es unter eine Umfrage, einen Vereinsbeschluss, eine Konsent-Runde oder eine Terminfindung.
+`fs-tally` ist eine kleine Rust-Bibliothek mit elf Zählverfahren für Abstimmungen und Beschlüsse. Man gibt die Auswahl und die Stimmzettel hinein und bekommt zurück, wer gewonnen hat, die Zahl je Auswahl, den Rang und einen Satz in einfachem Englisch (Hinweis), wenn nichts entschieden ist oder ein Gleichstand gelesen werden muss. Es gibt keinen Speicher, keine Uhr und kein Netz; darum passt es unter eine Umfrage, einen Vereinsbeschluss, eine Konsent-Runde oder eine Terminfindung.
 
 ## Was heute geht
 
-Letzter Tag: `v0.1.0`. Die Version in diesem Baum ist `0.2.0`.
+Letzter Tag: `v0.1.0`. Die Version in diesem Baum ist `0.3.0`.
 
-Vier Stimmzettel-Formen: eine Wahl, mehrere gebilligte Wahlen, eine Rangfolge, eine Punktzahl je Auswahl. Zehn Verfahren: Plurality (meiste Stimmen), Majority (mehr als die Hälfte), Supermajority (feste Mindest-Quote), Approval (meiste Zustimmungen), Score (höchste Punktsumme), Schulze (Beatpath), Instant Runoff (Letzter scheidet aus), Borda (Punkte nach Rang), Consent (kein schwerwiegender Einwand; Soziokratie) und Systemisches Konsensieren (geringster Widerstand, 0 bis 10). Quellen stehen in der englischen Tabelle oben.
+Vier Stimmzettel-Formen: eine Wahl, mehrere gebilligte Wahlen, eine Rangfolge, eine Punktzahl je Auswahl. Elf Verfahren: Plurality (meiste Stimmen), Majority (mehr als die Hälfte), Supermajority (feste Mindest-Quote), Approval (meiste Zustimmungen), Score (höchste Punktsumme), Schulze (Beatpath), Instant Runoff (Letzter scheidet aus), Borda (Punkte nach Rang), Consent (kein schwerwiegender Einwand; Soziokratie) Systemisches Konsensieren (geringster Widerstand, 0 bis 10) und Availability (Terminumfrage, je Fenster 0 bis 2). Quellen stehen in der englischen Tabelle oben.
 
-- Ein leerer Stimmzettel zählt nicht, bei keinem Verfahren. Eine Form, die nicht zum Verfahren passt, ist ein Fehler, nie eine Vermutung.
+- Ein leerer Stimmzettel zählt nicht, bei keinem Verfahren. Ein Stimmzettel, den das Verfahren nicht nehmen kann, ist ein Fehler, der sagt warum, nie eine Vermutung.
 - Gleichstände werden nie durch Zufall entschieden: alle gleichen Sieger stehen in der Liste, oder es ist nichts entschieden und der Hinweis sagt warum.
 - `evaluate_with_held_back` bekommt die Zahl der Antworten, die es gibt, aber noch nicht gezeigt werden. Könnten sie ein entschiedenes Ergebnis ändern, sagt es „noch nicht entschieden“ statt einen Sieger zu nennen.
-- Terminregel (`availability`): für eine Terminumfrage mit den Antworten Ja, Wenn nötig, Nein. `count_answers` zählt die drei getrennt, `best_window` schlägt das Fenster mit den meisten Zusagen vor (Ja plus Wenn nötig, ohne Gewichtung), dann mit weniger „Wenn nötig“, dann das früheste; hat niemand zugesagt, schlägt es nichts vor. Ein Mensch entscheidet; es schlägt nur vor. Noch kein Verfahren der Registry.
+- Terminregel (`availability`): für eine Terminumfrage mit den Antworten Ja, Wenn nötig, Nein. `count_answers` zählt die drei getrennt, `best_window` schlägt das Fenster mit den meisten Zusagen vor (Ja plus Wenn nötig, ohne Gewichtung), dann mit weniger „Wenn nötig“, dann das früheste; hat niemand zugesagt, schlägt es nichts vor. Ein Mensch entscheidet; es schlägt nur vor. Als Verfahren der Registry heißt es `availability`.
 - Tests: das Schulze-Beispiel mit 45 Wählenden aus der Literatur, eine unabhängige Referenz-Umsetzung von Schulze (Pfade ausprobiert) gegen die Bibliothek auf vielen Zufalls-Stimmzettel-Mengen, die Condorcet-Eigenschaft und Fehler-Tests aus der Prüfung.
 
 ## Was es nicht tut

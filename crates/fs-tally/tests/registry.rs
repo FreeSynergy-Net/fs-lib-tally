@@ -4,11 +4,12 @@ use common::*;
 use fs_tally::{Arguments, Error, evaluate_with_held_back, methods};
 
 #[test]
-fn the_ten_words() {
+fn the_eleven_words() {
     assert_eq!(
         methods().keys().collect::<Vec<_>>(),
         [
             "approval",
+            "availability",
             "borda",
             "consent",
             "instant-runoff",
@@ -23,9 +24,10 @@ fn the_ten_words() {
 }
 
 #[test]
-fn only_consent_and_systemic_consensing_fix_a_range() {
+fn only_availability_consent_and_systemic_consensing_fix_a_range() {
     for m in methods().iter() {
         let expected = match m.key() {
+            "availability" => Some((0, 2)),
             "consent" => Some((0, 1)),
             "systemic-consensing" => Some((0, 10)),
             _ => None,

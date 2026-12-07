@@ -5,21 +5,22 @@
 use fs_kernel_registry::Registry;
 
 use crate::method::{
-    Approval, Borda, Consent, DecisionMethod, InstantRunoff, Majority, Plurality, Schulze, Score,
-    Supermajority, SystemicConsensing,
+    Approval, Availability, Borda, Consent, DecisionMethod, InstantRunoff, Majority, Plurality,
+    Schulze, Score, Supermajority, SystemicConsensing, need_choices,
 };
 use crate::{Arguments, Ballot, Result, Tally};
 
-/// The methods of this library under their words: `approval`, `borda`, `consent`,
-/// `instant-runoff`, `majority`, `plurality`, `schulze`, `score`, `supermajority`,
+/// The methods of this library under their words: `approval`, `availability` (date poll),
+/// `borda`, `consent`, `instant-runoff`, `majority`, `plurality`, `schulze`, `score`, `supermajority`,
 /// `systemic-consensing`. A caller may register further methods in the registry it gets.
 ///
 /// # Panics
 /// Only if two methods of this library had the same word; the tests build the registry.
 #[must_use]
 pub fn methods() -> Registry<dyn DecisionMethod> {
-    let own: [Box<dyn DecisionMethod>; 10] = [
+    let own: [Box<dyn DecisionMethod>; 11] = [
         Box::new(Approval),
+        Box::new(Availability),
         Box::new(Borda),
         Box::new(Consent),
         Box::new(InstantRunoff),
@@ -39,28 +40,35 @@ pub fn methods() -> Registry<dyn DecisionMethod> {
     registry
 }
 
-/// The ballots that say something. A ballot with no content is not a ballot, whatever the method;
-/// one of a form the method does not accept is kept, so that the method can refuse it.
-fn with_content(method: &dyn DecisionMethod, ballots: &[Ballot]) -> Vec<Ballot> {
-    ballots
-        .iter()
-        .filter(|b| !(b.is_empty() && method.accepts(b)))
-        .cloned()
-        .collect()
+/// Checks every ballot with the method and returns those that say something: a ballot with no
+/// content is not a ballot, whatever the method; one the method refuses is an error, empty or not.
+fn checked(
+    method: &dyn DecisionMethod,
+    arguments: &Arguments,
+    choices: &[String],
+    ballots: &[Ballot],
+) -> Result<Vec<Ballot>> {
+    method.check_arguments(arguments)?;
+    need_choices(choices)?;
+    for ballot in ballots {
+        method.check(arguments, choices, ballot)?;
+    }
+    Ok(ballots.iter().filter(|b| !b.is_empty()).cloned().collect())
 }
 
 /// Evaluates `ballots` under `method`; ballots with no content are left out.
 ///
 /// # Errors
-/// See [`DecisionMethod::evaluate`].
+/// See [`DecisionMethod::check_arguments`], [`DecisionMethod::check`] and
+/// [`DecisionMethod::evaluate`].
 pub fn evaluate(
     method: &dyn DecisionMethod,
     arguments: &Arguments,
     choices: &[String],
     ballots: &[Ballot],
 ) -> Result<Tally> {
-    method.check_arguments(arguments)?;
-    method.evaluate(arguments, choices, &with_content(method, ballots))
+    let ballots = checked(method, arguments, choices, ballots)?;
+    method.evaluate(arguments, choices, &ballots)
 }
 
 /// Like [`evaluate`], but `held_back` answers are known to exist and are not in `ballots`.
@@ -76,8 +84,7 @@ pub fn evaluate_with_held_back(
     ballots: &[Ballot],
     held_back: usize,
 ) -> Result<Tally> {
-    method.check_arguments(arguments)?;
-    let ballots = with_content(method, ballots);
+    let ballots = checked(method, arguments, choices, ballots)?;
     let mut tally = method.evaluate(arguments, choices, &ballots)?;
     if held_back > 0
         && !tally.winners.is_empty()

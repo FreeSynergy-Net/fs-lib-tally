@@ -2,6 +2,19 @@
 
 Version = tag; all crates of the workspace carry the same version (ADR 0064, number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.3.0
+
+### English
+
+- BREAKING (0.x): `DecisionMethod::accepts(&Ballot) -> bool` is gone; `check(&Arguments, choices, &Ballot) -> Result<()>` takes its place and says why a ballot is refused (form, unknown choice, a choice twice, the range of the method). `evaluate` and `evaluate_with_held_back` call it for every ballot, also for a method of another crate.
+- New method `availability` (date poll): a score per time window, 0 = No, 1 = If needed, 2 = Yes. The suggestion follows the rule of `best_window` (at most one winner), the value of a window is its commitments.
+- BREAKING: the enum `Answer` is gone; `count_answers` takes scores and returns `Result<AnswerCount>` (any other number is refused). `best_window` is unchanged.
+- Written with the help of Claude (Anthropic).
+
+### Deutsch
+
+- BRUCH (0.x): `DecisionMethod::accepts` ist weg; an seiner Stelle sagt `check(&Arguments, Auswahl, &Ballot) -> Result<()>`, warum ein Stimmzettel abgelehnt wird (Form, unbekannte Auswahl, Auswahl doppelt, Wertebereich des Verfahrens). `evaluate` und `evaluate_with_held_back` rufen es für jeden Stimmzettel auf. Neues Verfahren `availability` (Terminumfrage): je Zeitfenster 0 = Nein, 1 = Wenn nötig, 2 = Ja; vorgeschlagen wird nach der Regel von `best_window` (höchstens ein Sieger), der Wert ist die Zahl der Zusagen. Das Enum `Answer` ist weg; `count_answers` nimmt Zahlen und liefert `Result<AnswerCount>`. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.2.0
 
 ### English

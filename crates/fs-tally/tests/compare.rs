@@ -73,6 +73,14 @@ fn permuting_ballots_never_changes_the_tally() {
                 scores(&[("C", 7)]),
             ],
         ),
+        (
+            method("availability"),
+            vec![
+                scores(&[("A", 2), ("B", 1)]),
+                scores(&[("B", 2), ("A", 0)]),
+                scores(&[("C", 1)]),
+            ],
+        ),
         (method("borda"), ballots()),
         (method("schulze"), ballots()),
         (method("instant-runoff"), ballots()),

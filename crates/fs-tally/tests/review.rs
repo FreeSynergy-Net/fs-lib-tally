@@ -88,6 +88,7 @@ fn contentless_ballots_are_not_ballots_for_any_method() {
         (method("schulze"), rk(&[])),
         (method("instant-runoff"), rk(&[])),
         (method("score"), Ballot::Scores(vec![])),
+        (method("availability"), Ballot::Scores(vec![])),
         (method("consent"), Ballot::Scores(vec![])),
         (method("systemic-consensing"), Ballot::Scores(vec![])),
     ];

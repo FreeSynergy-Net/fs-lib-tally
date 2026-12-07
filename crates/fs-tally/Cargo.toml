@@ -1,6 +1,6 @@
 [package]
 name = "fs-tally"
-description = "Counting methods for votes and decisions: ten pure methods (plurality, majority, supermajority, approval, score, Schulze, instant runoff, Borda, consent, systemic consensing), no storage"
+description = "Counting methods for votes and decisions: eleven pure methods (plurality, majority, supermajority, approval, score, Schulze, instant runoff, Borda, consent, systemic consensing, date poll availability), no storage"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

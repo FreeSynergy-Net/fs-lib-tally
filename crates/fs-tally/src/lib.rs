@@ -18,7 +18,7 @@ mod registry;
 mod tally;
 
 pub use arguments::Arguments;
-pub use availability::{Answer, AnswerCount, best_window, count_answers};
+pub use availability::{AnswerCount, best_window, count_answers};
 pub use ballot::Ballot;
 pub use error::{Error, Result};
 pub use fs_kernel_registry::{Keyed, Refused, Registry};

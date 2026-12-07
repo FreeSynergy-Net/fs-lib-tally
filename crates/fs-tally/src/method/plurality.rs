@@ -2,6 +2,8 @@
 //!
 //! Pattern: Strategy.
 
+use std::slice::from_ref;
+
 use fs_kernel_registry::Keyed;
 
 use super::read::{need_choices, singles};
@@ -19,8 +21,8 @@ impl Keyed for Plurality {
 }
 
 impl DecisionMethod for Plurality {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Single(_))
+    fn check(&self, _arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()> {
+        singles("plurality", choices, from_ref(ballot)).map(drop)
     }
 
     fn evaluate(

@@ -13,13 +13,13 @@ A library has no data of its own. `fs-tally` never sees a person: a ballot is th
 | `Single(choice)` | plurality, majority, supermajority |
 | `Multiple(choices)` | approval |
 | `Ranking(choices best to worst)` | Schulze, instant runoff, Borda |
-| `Scores(choice, i32)` | score, consent (1 = objection, 0 = none), systemic consensing (resistance 0 to 10) |
+| `Scores(choice, i32)` | score, consent (1 = objection, 0 = none), systemic consensing (resistance 0 to 10), availability (date poll, 0 to 2) |
 
 Patterns: Strategy in a Registry (`DecisionMethod`, one struct per method, found by its word in `methods()`), Value objects (`Arguments`, `Tally`, `OptionResult`), Tagged union (`Ballot`: four gestures, a closed set in practice). Parameters of a method are arguments that the method itself checks.
 
 Rules that do not bend:
 
-- A ballot without content is dropped before counting; a form the method does not accept is an error.
+- A ballot without content is dropped before counting; a ballot the method's `check` refuses is an error that says why.
 - No chance in ties. Equal results share a rank; several winners are listed together.
 - Held-back answers (`evaluate_with_held_back`): if the answers that are not shown could change a decided result, nobody is named.
 - Schulze uses winning votes as the strength of a pairwise defeat; unranked choices are below every ranked one and equal to each other.

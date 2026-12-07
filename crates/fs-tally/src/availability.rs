@@ -1,4 +1,5 @@
-//! The date poll rule (answers Yes, If needed, No): how many said Yes, "If needed" and No in a window, and which window is suggested.
+//! The date poll rule: how many said Yes, "If needed" and No in a window, and which window is suggested.
+//! An answer is a score: 0 = No, 1 = If needed, 2 = Yes. The procedure `availability` counts with these functions.
 //! Herkunft: fs-decisions@5cd8806:crates/fs-decisions-simple/src/grid.rs (renamed: `Tally` is `AnswerCount`, `tally` is `count_answers`, `best` is `best_window`, because `Tally` and `tally` already name the result type of this crate).
 //!
 //! Pattern: Strategy (one pure function per rule) over plain value types; the rule is the decision of the project owner
@@ -6,16 +7,10 @@
 
 use std::cmp::Reverse;
 
-/// One answer of one person for one time window.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Answer {
-    /// Yes, I can.
-    Yes,
-    /// Only if it must be ("If needed").
-    IfNeeded,
-    /// No, I cannot.
-    No,
-}
+use crate::{Error, Result};
+
+/// The lowest and highest score of an answer: No and Yes; "If needed" lies between.
+pub(crate) const ANSWERS: (i32, i32) = (0, 2);
 
 /// The answers of one window, counted apart.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -36,18 +31,26 @@ impl AnswerCount {
     }
 }
 
-/// Count the answers of one window.
-#[must_use]
-pub fn count_answers(answers: impl IntoIterator<Item = Answer>) -> AnswerCount {
-    answers
+/// Count the answers of one window, each a score: 0 = No, 1 = If needed, 2 = Yes.
+///
+/// # Errors
+/// [`Error::InvalidBallot`] for any other number; nothing is guessed.
+pub fn count_answers(scores: impl IntoIterator<Item = i32>) -> Result<AnswerCount> {
+    scores
         .into_iter()
-        .fold(AnswerCount::default(), |mut t, a| {
-            match a {
-                Answer::Yes => t.yes += 1,
-                Answer::IfNeeded => t.if_needed += 1,
-                Answer::No => t.no += 1,
+        .try_fold(AnswerCount::default(), |mut t, score| {
+            match score {
+                0 => t.no += 1,
+                1 => t.if_needed += 1,
+                2 => t.yes += 1,
+                _ => {
+                    let (lo, hi) = ANSWERS;
+                    return Err(Error::InvalidBallot(format!(
+                        "a score is outside {lo}..={hi}"
+                    )));
+                }
             }
-            t
+            Ok(t)
         })
 }
 

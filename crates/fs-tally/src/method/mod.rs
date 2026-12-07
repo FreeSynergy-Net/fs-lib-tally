@@ -1,6 +1,7 @@
 //! The methods and the strategy trait.
 
 mod approval;
+mod availability;
 mod borda;
 mod consent;
 mod majority;
@@ -15,10 +16,12 @@ mod supermajority;
 mod systemic;
 
 pub(crate) use approval::Approval;
+pub(crate) use availability::Availability;
 pub(crate) use borda::Borda;
 pub(crate) use consent::Consent;
 pub(crate) use majority::Majority;
 pub(crate) use plurality::Plurality;
+pub(crate) use read::need_choices;
 pub(crate) use runoff::InstantRunoff;
 pub(crate) use schulze::Schulze;
 pub(crate) use score::Score;

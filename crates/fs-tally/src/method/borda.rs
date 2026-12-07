@@ -2,6 +2,8 @@
 //!
 //! Pattern: Strategy.
 
+use std::slice::from_ref;
+
 use fs_kernel_registry::Keyed;
 
 use super::read::{lists, need_choices};
@@ -19,8 +21,8 @@ impl Keyed for Borda {
 }
 
 impl DecisionMethod for Borda {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Ranking(_))
+    fn check(&self, _arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()> {
+        lists("borda", choices, from_ref(ballot), true).map(drop)
     }
 
     fn evaluate(

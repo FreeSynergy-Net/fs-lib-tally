@@ -2,6 +2,8 @@
 //!
 //! Pattern: Strategy (shares its counting with majority through `share`).
 
+use std::slice::from_ref;
+
 use fs_kernel_registry::Keyed;
 
 use super::read::{need_choices, singles};
@@ -35,8 +37,8 @@ impl Keyed for Supermajority {
 }
 
 impl DecisionMethod for Supermajority {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Single(_))
+    fn check(&self, _arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()> {
+        singles("supermajority", choices, from_ref(ballot)).map(drop)
     }
 
     fn check_arguments(&self, arguments: &Arguments) -> Result<()> {

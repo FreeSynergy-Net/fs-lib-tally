@@ -3,8 +3,8 @@
 //! `#[non_exhaustive]`, so a literal is not possible here).
 
 use fs_tally::{
-    Arguments, Ballot, DecisionMethod, Keyed, OptionResult, Refused, Result, Tally, evaluate,
-    methods,
+    Arguments, Ballot, DecisionMethod, Error, Keyed, OptionResult, Refused, Result, Tally,
+    evaluate, methods,
 };
 
 struct First;
@@ -16,8 +16,11 @@ impl Keyed for First {
 }
 
 impl DecisionMethod for First {
-    fn accepts(&self, ballot: &Ballot) -> bool {
-        matches!(ballot, Ballot::Single(_))
+    fn check(&self, _a: &Arguments, _choices: &[String], ballot: &Ballot) -> Result<()> {
+        match ballot {
+            Ballot::Single(_) => Ok(()),
+            _ => Err(Error::InvalidBallot("only a single choice".into())),
+        }
     }
 
     fn evaluate(&self, _a: &Arguments, choices: &[String], _ballots: &[Ballot]) -> Result<Tally> {
@@ -45,7 +48,14 @@ fn a_method_of_a_foreign_crate_can_return_a_tally() {
     assert_eq!(t.note, "first one wins");
     assert_eq!(t.options.len(), 2);
     assert_eq!((t.options[1].choice.as_str(), t.options[1].rank), ("b", 2));
-    assert!(found.accepts(&Ballot::Single("a".into())));
+    // `evaluate` asks the method's own check for every ballot, the empty one included.
+    for refused in [Ballot::Multiple(vec![]), Ballot::Ranking(choices.clone())] {
+        let ballots = [Ballot::Single("a".into()), refused];
+        assert_eq!(
+            evaluate(found, &Arguments::new(), &choices, &ballots),
+            Err(Error::InvalidBallot("only a single choice".into()))
+        );
+    }
     assert_eq!(
         all.register(Box::new(First)).err(),
         Some(Refused::Taken("first".into()))

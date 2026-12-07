@@ -11,8 +11,16 @@ use crate::{Arguments, Ballot, Result, Tally};
 /// One way of deciding. Pure: same arguments and ballots, same [`Tally`], in any order.
 /// A new method is one object that implements this plus one `register` call.
 pub trait DecisionMethod: Keyed + Send + Sync {
-    /// Whether this ballot form fits the method.
-    fn accepts(&self, ballot: &Ballot) -> bool;
+    /// Checks ONE ballot against this method and says why it is refused: the form of the ballot,
+    /// only choices of `choices`, no choice twice, and the range or budget of the method.
+    /// `arguments` are those of [`check_arguments`](Self::check_arguments), for a method whose
+    /// budget is one of them. A ballot with no content and the right form passes.
+    /// [`evaluate`](crate::evaluate) calls this for every ballot.
+    ///
+    /// # Errors
+    /// [`Error::WrongBallot`](crate::Error::WrongBallot), `UnknownChoice` or `InvalidBallot`.
+    /// No error repeats what the ballot said.
+    fn check(&self, arguments: &Arguments, choices: &[String], ballot: &Ballot) -> Result<()>;
 
     /// Checks the arguments of this method. The default takes none.
     ///
@@ -30,8 +38,8 @@ pub trait DecisionMethod: Keyed + Send + Sync {
     }
 
     /// Evaluates `ballots` over `choices`. [`evaluate`](crate::evaluate) calls
-    /// [`check_arguments`](Self::check_arguments) first; a method without parameters does not
-    /// look at `arguments` here.
+    /// [`check_arguments`](Self::check_arguments) and [`check`](Self::check) first; a method
+    /// without parameters does not look at `arguments` here.
     ///
     /// # Errors
     /// [`Error::NoChoices`](crate::Error::NoChoices), `WrongBallot`, `UnknownChoice`,
