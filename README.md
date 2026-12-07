@@ -40,14 +40,14 @@ Things to know:
 
 ## Part of FreeSynergy
 
-FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>.
+FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy-Net/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>.
 
 ## For developers
 
 - Workspace crate: `fs-tally`. Entry points: `methods()` (the registry, word -> method), `evaluate(method, &Arguments, choices, ballots)` and `evaluate_with_held_back`. Each method is one strategy behind the trait `DecisionMethod` (Strategy in a Registry); a new method is one object and one `register` call.
 - Gates: `cargo fmt --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings -W clippy::pedantic`, `cargo test --workspace --all-features --locked`. Minimum Rust 1.89.
 - Licence: MIT OR Apache-2.0. Claude (Anthropic) helped write this code; the work is checked by tests and by an independent review.
-- Origin: moved from the crate `fs-forms-methods` of [fs-forms](https://github.com/FreeSynergy/fs-forms) (own code, moved with its tests).
+- Origin: moved from the crate `fs-forms-methods` of [fs-forms](https://github.com/FreeSynergy-Net/fs-kernel-forms) (own code, moved with its tests).
 
 ---
 
@@ -77,10 +77,10 @@ Vier Stimmzettel-Formen: eine Wahl, mehrere gebilligte Wahlen, eine Rangfolge, e
 
 ## Teil von FreeSynergy
 
-FreeSynergy ist eine Familie von Programmen, die für alle frei und für immer frei sind und deine Daten bei dir lassen. Dokumentation, Manifest und Gesamtplan liegen in [fs-documentation](https://github.com/FreeSynergy/fs-documentation); die Leseversion ist <https://freesynergy.github.io/fs-documentation/>.
+FreeSynergy ist eine Familie von Programmen, die für alle frei und für immer frei sind und deine Daten bei dir lassen. Dokumentation, Manifest und Gesamtplan liegen in [fs-documentation](https://github.com/FreeSynergy-Net/fs-documentation); die Leseversion ist <https://freesynergy.github.io/fs-documentation/>.
 
 ## Für Entwickelnde
 
 - Workspace-Crate: `fs-tally`. Einstiege: `evaluate` und `evaluate_with_held_back`; jedes Verfahren ist eine Strategie hinter dem Trait `DecisionMethod`.
 - Lizenz: MIT OR Apache-2.0. Claude (Anthropic) hat beim Schreiben geholfen; die Arbeit wird durch Tests und eine unabhängige Prüfung abgesichert.
-- Herkunft: aus dem Crate `fs-forms-methods` von [fs-forms](https://github.com/FreeSynergy/fs-forms) umgezogen (eigener Code, mit den Tests).
+- Herkunft: aus dem Crate `fs-forms-methods` von [fs-forms](https://github.com/FreeSynergy-Net/fs-kernel-forms) umgezogen (eigener Code, mit den Tests).
