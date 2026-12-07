@@ -1,9 +1,8 @@
-//! Method declarations and the strategy trait.
+//! The methods and the strategy trait.
 
 mod approval;
 mod borda;
 mod consent;
-mod kind;
 mod majority;
 mod plurality;
 mod read;
@@ -18,7 +17,6 @@ mod systemic;
 pub(crate) use approval::Approval;
 pub(crate) use borda::Borda;
 pub(crate) use consent::Consent;
-pub use kind::Method;
 pub(crate) use majority::Majority;
 pub(crate) use plurality::Plurality;
 pub(crate) use runoff::InstantRunoff;

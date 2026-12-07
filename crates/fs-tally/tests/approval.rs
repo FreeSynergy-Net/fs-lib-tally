@@ -1,7 +1,7 @@
 //! Approval, score, borda.
 mod common;
 use common::*;
-use fs_tally::{Ballot, Method, evaluate};
+use fs_tally::Ballot;
 
 #[test]
 fn approval_counts_and_empty_ballot_is_valid() {
@@ -11,7 +11,7 @@ fn approval_counts_and_empty_ballot_is_valid() {
         multi(&[]),
         multi(&["a", "b", "c"]),
     ];
-    let t = evaluate(&Method::Approval, &ids(&["a", "b", "c"]), &b).unwrap();
+    let t = evaluate(&method("approval"), &ids(&["a", "b", "c"]), &b).unwrap();
     assert_eq!(winners(&t), ["b"]);
     assert!((value(&t, "b") - 3.0).abs() < f64::EPSILON);
     assert!((value(&t, "c") - 1.0).abs() < f64::EPSILON);
@@ -20,7 +20,7 @@ fn approval_counts_and_empty_ballot_is_valid() {
 #[test]
 fn approval_tie_lists_all() {
     let b = [multi(&["a"]), multi(&["b"])];
-    let t = evaluate(&Method::Approval, &ids(&["a", "b"]), &b).unwrap();
+    let t = evaluate(&method("approval"), &ids(&["a", "b"]), &b).unwrap();
     assert_eq!(winners(&t), ["a", "b"]);
 }
 
@@ -32,7 +32,7 @@ fn score_sums_and_missing_is_zero() {
         scores(&[("a", 3), ("b", 4)]),
         scores(&[("b", -2)]),
     ];
-    let t = evaluate(&Method::Score, &ids(&["a", "b"]), &b).unwrap();
+    let t = evaluate(&method("score"), &ids(&["a", "b"]), &b).unwrap();
     assert_eq!(winners(&t), ["a"]);
     assert!((value(&t, "a") - 8.0).abs() < f64::EPSILON);
     assert!((value(&t, "b") - 2.0).abs() < f64::EPSILON);
@@ -47,7 +47,7 @@ fn borda_points_with_partial_rankings() {
         ranking(&["b", "c"]),
         ranking(&["b", "c", "a"]),
     ];
-    let t = evaluate(&Method::Borda, &ids(&["a", "b", "c"]), &b).unwrap();
+    let t = evaluate(&method("borda"), &ids(&["a", "b", "c"]), &b).unwrap();
     assert_eq!(winners(&t), ["b"]);
     assert!((value(&t, "b") - 5.0).abs() < f64::EPSILON);
     assert!((value(&t, "a") - 2.0).abs() < f64::EPSILON);
@@ -56,6 +56,6 @@ fn borda_points_with_partial_rankings() {
 
 #[test]
 fn borda_rejects_scores() {
-    let r = evaluate(&Method::Borda, &ids(&["a"]), &[Ballot::Scores(vec![])]);
+    let r = evaluate(&method("borda"), &ids(&["a"]), &[Ballot::Scores(vec![])]);
     assert!(r.is_err());
 }

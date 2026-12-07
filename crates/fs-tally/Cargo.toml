@@ -12,4 +12,5 @@ keywords = ["voting", "tally", "schulze", "consent", "decision"]
 categories = ["algorithms"]
 
 [dependencies]
+fs-kernel-registry = { version = "0.5.4", registry = "freesynergy" }
 thiserror = "2"

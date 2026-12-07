@@ -2,20 +2,33 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{need_choices, scores};
 use crate::method::DecisionMethod;
 use crate::rank::{from_totals, no_ballots};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::Score`](crate::Method::Score).
+/// Strategy for the word `score`.
 pub(crate) struct Score;
+
+impl Keyed for Score {
+    fn key(&self) -> &'static str {
+        "score"
+    }
+}
 
 impl DecisionMethod for Score {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Scores(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
         let all = scores("score", choices, ballots, None)?;
         if all.is_empty() {

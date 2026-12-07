@@ -19,7 +19,13 @@ pub enum Error {
     UnknownChoice,
     /// The supermajority threshold is outside 51..=100.
     #[error("invalid threshold {0}: must be 51..=100")]
-    InvalidThreshold(u8),
+    InvalidThreshold(i64),
+    /// The method does not know an argument with this name.
+    #[error("unknown argument {0}")]
+    UnknownArgument(String),
+    /// The method needs an argument that was not given.
+    #[error("missing argument {0}")]
+    MissingArgument(String),
     /// There are no choices to decide between.
     #[error("no choices")]
     NoChoices,

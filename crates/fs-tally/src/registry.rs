@@ -1,38 +1,50 @@
-//! Registry from [`Method`] to its strategy.
+//! The registry of the methods and the two ways to count with one.
 //!
-//! Pattern: Registry + Factory (a method value becomes a boxed strategy).
+//! Pattern: Registry – word -> method object (`fs-kernel-registry`).
+
+use fs_kernel_registry::Registry;
 
 use crate::method::{
-    Approval, Borda, Consent, DecisionMethod, InstantRunoff, Majority, Method, Plurality, Schulze,
-    Score, Supermajority, SystemicConsensing,
+    Approval, Borda, Consent, DecisionMethod, InstantRunoff, Majority, Plurality, Schulze, Score,
+    Supermajority, SystemicConsensing,
 };
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// The strategy for `method`.
+/// The methods of this library under their words: `approval`, `borda`, `consent`,
+/// `instant-runoff`, `majority`, `plurality`, `schulze`, `score`, `supermajority`,
+/// `systemic-consensing`. A caller may register further methods in the registry it gets.
+///
+/// # Panics
+/// Only if two methods of this library had the same word; the tests build the registry.
 #[must_use]
-pub fn method_for(method: &Method) -> Box<dyn DecisionMethod> {
-    match *method {
-        Method::Plurality => Box::new(Plurality),
-        Method::Majority => Box::new(Majority),
-        Method::Supermajority { threshold_percent } => {
-            Box::new(Supermajority { threshold_percent })
-        }
-        Method::Approval => Box::new(Approval),
-        Method::Score => Box::new(Score),
-        Method::Schulze => Box::new(Schulze),
-        Method::InstantRunoff => Box::new(InstantRunoff),
-        Method::Borda => Box::new(Borda),
-        Method::Consent => Box::new(Consent),
-        Method::SystemicConsensing => Box::new(SystemicConsensing),
+pub fn methods() -> Registry<dyn DecisionMethod> {
+    let own: [Box<dyn DecisionMethod>; 10] = [
+        Box::new(Approval),
+        Box::new(Borda),
+        Box::new(Consent),
+        Box::new(InstantRunoff),
+        Box::new(Majority),
+        Box::new(Plurality),
+        Box::new(Schulze),
+        Box::new(Score),
+        Box::new(Supermajority),
+        Box::new(SystemicConsensing),
+    ];
+    let mut registry = Registry::new();
+    for method in own {
+        registry
+            .register(method)
+            .expect("the words of the library's methods are distinct");
     }
+    registry
 }
 
 /// The ballots that say something. A ballot with no content is not a ballot, whatever the method;
 /// one of a form the method does not accept is kept, so that the method can refuse it.
-fn with_content(strategy: &dyn DecisionMethod, ballots: &[Ballot]) -> Vec<Ballot> {
+fn with_content(method: &dyn DecisionMethod, ballots: &[Ballot]) -> Vec<Ballot> {
     ballots
         .iter()
-        .filter(|b| !(b.is_empty() && strategy.accepts(b)))
+        .filter(|b| !(b.is_empty() && method.accepts(b)))
         .cloned()
         .collect()
 }
@@ -41,9 +53,14 @@ fn with_content(strategy: &dyn DecisionMethod, ballots: &[Ballot]) -> Vec<Ballot
 ///
 /// # Errors
 /// See [`DecisionMethod::evaluate`].
-pub fn evaluate(method: &Method, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
-    let strategy = method_for(method);
-    strategy.evaluate(choices, &with_content(&*strategy, ballots))
+pub fn evaluate(
+    method: &dyn DecisionMethod,
+    arguments: &Arguments,
+    choices: &[String],
+    ballots: &[Ballot],
+) -> Result<Tally> {
+    method.check_arguments(arguments)?;
+    method.evaluate(arguments, choices, &with_content(method, ballots))
 }
 
 /// Like [`evaluate`], but `held_back` answers are known to exist and are not in `ballots`.
@@ -53,17 +70,18 @@ pub fn evaluate(method: &Method, choices: &[String], ballots: &[Ballot]) -> Resu
 /// # Errors
 /// See [`DecisionMethod::evaluate`].
 pub fn evaluate_with_held_back(
-    method: &Method,
+    method: &dyn DecisionMethod,
+    arguments: &Arguments,
     choices: &[String],
     ballots: &[Ballot],
     held_back: usize,
 ) -> Result<Tally> {
-    let strategy = method_for(method);
-    let ballots = with_content(&*strategy, ballots);
-    let mut tally = strategy.evaluate(choices, &ballots)?;
+    method.check_arguments(arguments)?;
+    let ballots = with_content(method, ballots);
+    let mut tally = method.evaluate(arguments, choices, &ballots)?;
     if held_back > 0
         && !tally.winners.is_empty()
-        && strategy.held_back_can_change(&tally, ballots.len(), held_back)
+        && method.held_back_can_change(arguments, &tally, ballots.len(), held_back)
     {
         tally.winners.clear();
         tally.note = format!(

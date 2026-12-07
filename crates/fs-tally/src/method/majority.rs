@@ -2,21 +2,34 @@
 //!
 //! Pattern: Strategy (shares its counting with supermajority through `share`).
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{need_choices, singles};
 use super::share::decide_by_share;
 use crate::method::DecisionMethod;
 use crate::rank::top_and_lead;
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::Majority`](crate::Method::Majority).
+/// Strategy for the word `majority`.
 pub(crate) struct Majority;
+
+impl Keyed for Majority {
+    fn key(&self) -> &'static str {
+        "majority"
+    }
+}
 
 impl DecisionMethod for Majority {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Single(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
         let picks = singles("majority", choices, ballots)?;
         // votes * 2 > ballots  <=>  votes * 100 > 50 * ballots
@@ -28,7 +41,13 @@ impl DecisionMethod for Majority {
         ))
     }
 
-    fn held_back_can_change(&self, tally: &Tally, ballots: usize, held_back: usize) -> bool {
+    fn held_back_can_change(
+        &self,
+        _arguments: &Arguments,
+        tally: &Tally,
+        ballots: usize,
+        held_back: usize,
+    ) -> bool {
         if tally.winners.is_empty() {
             return held_back > 0;
         }

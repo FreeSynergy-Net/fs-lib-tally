@@ -6,12 +6,14 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{lists, need_choices};
 use crate::method::DecisionMethod;
 use crate::rank::{count, no_ballots, options, to_f64};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::Schulze`](crate::Method::Schulze).
+/// Strategy for the word `schulze`.
 pub(crate) struct Schulze;
 
 /// `d[i][j]`: ballots preferring `i` to `j`.
@@ -54,12 +56,23 @@ fn strongest_paths(d: &[Vec<i64>]) -> Vec<Vec<i64>> {
     p
 }
 
+impl Keyed for Schulze {
+    fn key(&self) -> &'static str {
+        "schulze"
+    }
+}
+
 impl DecisionMethod for Schulze {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Ranking(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
         let rankings = lists("schulze", choices, ballots, true)?;
         if rankings.is_empty() {

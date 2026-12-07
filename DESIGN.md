@@ -1,6 +1,6 @@
 # fs-tally: Design
 
-`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: it depends only on `thiserror`.
+`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: it depends only on `thiserror` and the leaf crate `fs-kernel-registry`.
 
 ## Place in the family (whose data?)
 
@@ -15,7 +15,7 @@ A library has no data of its own. `fs-tally` never sees a person: a ballot is th
 | `Ranking(choices best to worst)` | Schulze, instant runoff, Borda |
 | `Scores(choice, i32)` | score, consent (1 = objection, 0 = none), systemic consensing (resistance 0 to 10) |
 
-Patterns: Strategy (`DecisionMethod`, one struct per method), Registry + Factory (`method_for`), Value objects (`Tally`, `OptionResult`), Tagged union (`Ballot`, `Method`).
+Patterns: Strategy in a Registry (`DecisionMethod`, one struct per method, found by its word in `methods()`), Value objects (`Arguments`, `Tally`, `OptionResult`), Tagged union (`Ballot`: four gestures, a closed set in practice). Parameters of a method are arguments that the method itself checks.
 
 Rules that do not bend:
 

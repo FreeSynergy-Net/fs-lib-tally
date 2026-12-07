@@ -1,7 +1,6 @@
 //! Schulze, hand-worked.
 mod common;
 use common::*;
-use fs_tally::{Method, evaluate};
 
 #[test]
 fn clear_winner_by_paths() {
@@ -15,7 +14,7 @@ fn clear_winner_by_paths() {
     let mut b = rankings(4, &["A", "B", "C"]);
     b.extend(rankings(3, &["B", "C", "A"]));
     b.extend(rankings(2, &["C", "A", "B"]));
-    let t = evaluate(&Method::Schulze, &ids(&["A", "B", "C"]), &b).unwrap();
+    let t = evaluate(&method("schulze"), &ids(&["A", "B", "C"]), &b).unwrap();
     assert_eq!(winners(&t), ["A"]);
     assert_eq!(order(&t), ["A", "B", "C"]);
     assert!((value(&t, "A") - 2.0).abs() < f64::EPSILON);
@@ -31,7 +30,7 @@ fn perfect_condorcet_cycle_ties_everyone() {
         ranking(&["B", "C", "A"]),
         ranking(&["C", "A", "B"]),
     ];
-    let t = evaluate(&Method::Schulze, &ids(&["A", "B", "C"]), &b).unwrap();
+    let t = evaluate(&method("schulze"), &ids(&["A", "B", "C"]), &b).unwrap();
     assert_eq!(winners(&t), ["A", "B", "C"]);
     assert!(t.options.iter().all(|o| o.rank == 1 && o.value == 0.0));
     assert_ne!(t.note, "");
@@ -40,7 +39,12 @@ fn perfect_condorcet_cycle_ties_everyone() {
 #[test]
 fn partial_ranking_ranked_beats_unranked() {
     // One ballot A only: A beats B and C; B and C are indifferent.
-    let t = evaluate(&Method::Schulze, &ids(&["A", "B", "C"]), &[ranking(&["A"])]).unwrap();
+    let t = evaluate(
+        &method("schulze"),
+        &ids(&["A", "B", "C"]),
+        &[ranking(&["A"])],
+    )
+    .unwrap();
     assert_eq!(winners(&t), ["A"]);
     assert!((value(&t, "A") - 2.0).abs() < f64::EPSILON);
     assert_eq!([rank(&t, "B"), rank(&t, "C")], [2, 2]);
@@ -48,6 +52,6 @@ fn partial_ranking_ranked_beats_unranked() {
 
 #[test]
 fn single_choice_wins_alone() {
-    let t = evaluate(&Method::Schulze, &ids(&["A"]), &[ranking(&["A"])]).unwrap();
+    let t = evaluate(&method("schulze"), &ids(&["A"]), &[ranking(&["A"])]).unwrap();
     assert_eq!(winners(&t), ["A"]);
 }

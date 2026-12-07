@@ -2,6 +2,20 @@
 
 Version = tag; all crates of the workspace carry the same version (ADR 0064, number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.2.0
+
+### English
+
+- BREAKING (0.x): the methods are found by their word in a registry (`fs-kernel-registry`). The enum `Method` and the factory `method_for` are gone; `methods()` returns a `Registry<dyn DecisionMethod>` with `approval`, `borda`, `consent`, `instant-runoff`, `majority`, `plurality`, `schulze`, `score`, `supermajority`, `systemic-consensing`. A new method is one object and one `register` call.
+- BREAKING: `evaluate` and `evaluate_with_held_back` take the method object and its `Arguments` (new) instead of a `&Method`. `DecisionMethod` requires `Keyed`; `evaluate` and `held_back_can_change` get the arguments; new, with defaults: `check_arguments` (takes none) and `range` (`None`; `Some` for consent and systemic consensing).
+- BREAKING: the threshold of a supermajority is the argument `threshold-percent`; `Error::InvalidThreshold` carries an `i64`. New errors `UnknownArgument`, `MissingArgument`.
+- The counting itself is unchanged; the existing tests keep their assertions. Users still on `v0.0.1` (`fs-forms-core`) are not touched.
+- Written with the help of Claude (Anthropic).
+
+### Deutsch
+
+- BRUCH (0.x): Die Verfahren werden über ihr Wort in einer Registry gefunden (`fs-kernel-registry`). Das Enum `Method` und `method_for` sind weg; `methods()` liefert eine `Registry<dyn DecisionMethod>`. Ein neues Verfahren ist ein Objekt und ein `register`-Aufruf. `evaluate` und `evaluate_with_held_back` bekommen das Verfahrens-Objekt und seine `Arguments`; die Schwelle der Supermajority ist das Argument `threshold-percent` (`InvalidThreshold` trägt `i64`; neu `UnknownArgument`, `MissingArgument`). Neu am Trait: `check_arguments` und `range`. Das Zählen selbst ist unverändert, die bestehenden Tests behalten ihre Aussagen. Wer noch `v0.0.1` pinnt (`fs-forms-core`), ist nicht betroffen. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.1.0
 
 ### English

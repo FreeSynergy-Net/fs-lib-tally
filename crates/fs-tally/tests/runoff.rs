@@ -1,7 +1,6 @@
 //! Instant runoff, hand-worked.
 mod common;
 use common::*;
-use fs_tally::{Method, evaluate};
 
 #[test]
 fn exhausted_ballots_leave_the_count() {
@@ -13,7 +12,7 @@ fn exhausted_ballots_leave_the_count() {
     b.extend(rankings(2, &["B", "C"]));
     b.extend(rankings(3, &["C"]));
     b.extend(rankings(1, &["D"]));
-    let t = evaluate(&Method::InstantRunoff, &ids(&["A", "B", "C", "D"]), &b).unwrap();
+    let t = evaluate(&method("instant-runoff"), &ids(&["A", "B", "C", "D"]), &b).unwrap();
     assert_eq!(winners(&t), ["C"]);
     assert_eq!(order(&t), ["C", "A", "B", "D"]);
     assert!((value(&t, "C") - 5.0).abs() < f64::EPSILON);
@@ -30,7 +29,7 @@ fn exhausted_ballots_leave_the_count() {
 fn final_tie_is_undecided() {
     // R1: A1 B1 C0, lowest C out (leaves two). R2: A1 B1 of 2, no majority, all lowest: tie.
     let b = [ranking(&["A", "B"]), ranking(&["B", "A"])];
-    let t = evaluate(&Method::InstantRunoff, &ids(&["A", "B", "C"]), &b).unwrap();
+    let t = evaluate(&method("instant-runoff"), &ids(&["A", "B", "C"]), &b).unwrap();
     assert!(t.winners.is_empty(), "a tie in a round is undecided");
     assert!(t.note.contains("tied"));
     assert_eq!([rank(&t, "A"), rank(&t, "B"), rank(&t, "C")], [1, 1, 3]);
@@ -42,7 +41,7 @@ fn several_lowest_leave_together() {
     // R2: A alone with 4 of 4 active: wins.
     let mut b = rankings(4, &["A"]);
     b.extend([ranking(&["B"]), ranking(&["C"]), ranking(&["D"])]);
-    let t = evaluate(&Method::InstantRunoff, &ids(&["A", "B", "C", "D"]), &b).unwrap();
+    let t = evaluate(&method("instant-runoff"), &ids(&["A", "B", "C", "D"]), &b).unwrap();
     assert_eq!(winners(&t), ["A"]);
     assert_eq!([rank(&t, "B"), rank(&t, "C"), rank(&t, "D")], [2, 2, 2]);
 }
@@ -50,7 +49,7 @@ fn several_lowest_leave_together() {
 #[test]
 fn all_empty_ballots_decide_nothing() {
     let t = evaluate(
-        &Method::InstantRunoff,
+        &method("instant-runoff"),
         &ids(&["A", "B"]),
         &[ranking(&[]), ranking(&[])],
     )
@@ -63,6 +62,6 @@ fn all_empty_ballots_decide_nothing() {
 fn first_round_majority() {
     let mut b = rankings(3, &["A", "B"]);
     b.extend(rankings(2, &["B", "A"]));
-    let t = evaluate(&Method::InstantRunoff, &ids(&["A", "B"]), &b).unwrap();
+    let t = evaluate(&method("instant-runoff"), &ids(&["A", "B"]), &b).unwrap();
     assert_eq!(winners(&t), ["A"]);
 }

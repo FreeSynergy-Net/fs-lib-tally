@@ -4,7 +4,7 @@
 //! so a mistake in the library's widest-path loop cannot hide in the reference as well.
 mod common;
 use common::*;
-use fs_tally::{Ballot, Method, evaluate};
+use fs_tally::Ballot;
 
 /// Example of Schulze's paper (45 voters, five candidates): E wins; the order is E, A, C, B, D.
 #[test]
@@ -24,7 +24,7 @@ fn literature_example_with_45_voters() {
         b.extend(rankings(n, &r));
     }
     assert_eq!(b.len(), 45);
-    let t = evaluate(&Method::Schulze, &c, &b).unwrap();
+    let t = evaluate(&method("schulze"), &c, &b).unwrap();
     assert_eq!(winners(&t), ["E"]);
     assert_eq!(order(&t), ["E", "A", "C", "B", "D"]);
 }
@@ -102,7 +102,7 @@ fn agrees_with_the_path_enumeration_reference() {
             .map(|r| Ballot::Ranking(r.iter().map(|&i| names[i].to_owned()).collect()))
             .collect();
         let choices = ids(&names[..n]);
-        let got = evaluate(&Method::Schulze, &choices, &ballots).unwrap();
+        let got = evaluate(&method("schulze"), &choices, &ballots).unwrap();
         let want: Vec<&str> = reference_winners(n, &rankings)
             .into_iter()
             .map(|i| names[i])
@@ -117,7 +117,7 @@ fn a_condorcet_winner_is_the_only_winner() {
     let mut b = rankings(2, &["A", "B", "C"]);
     b.extend(rankings(2, &["B", "C", "A"]));
     b.extend(rankings(1, &["B", "A", "C"]));
-    let t = evaluate(&Method::Schulze, &ids(&["A", "B", "C"]), &b).unwrap();
+    let t = evaluate(&method("schulze"), &ids(&["A", "B", "C"]), &b).unwrap();
     assert_eq!(winners(&t), ["B"]);
 }
 
@@ -126,6 +126,6 @@ fn a_perfect_cycle_is_a_tie_of_all() {
     let mut b = rankings(1, &["A", "B", "C"]);
     b.extend(rankings(1, &["B", "C", "A"]));
     b.extend(rankings(1, &["C", "A", "B"]));
-    let t = evaluate(&Method::Schulze, &ids(&["A", "B", "C"]), &b).unwrap();
+    let t = evaluate(&method("schulze"), &ids(&["A", "B", "C"]), &b).unwrap();
     assert_eq!(winners(&t), ["A", "B", "C"]);
 }

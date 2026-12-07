@@ -2,20 +2,33 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{lists, need_choices};
 use crate::method::DecisionMethod;
 use crate::rank::{from_totals, lead_can_change, no_ballots};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::Approval`](crate::Method::Approval).
+/// Strategy for the word `approval`.
 pub(crate) struct Approval;
+
+impl Keyed for Approval {
+    fn key(&self) -> &'static str {
+        "approval"
+    }
+}
 
 impl DecisionMethod for Approval {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Multiple(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
         let sets = lists("approval", choices, ballots, false)?;
         if sets.is_empty() {
@@ -28,7 +41,13 @@ impl DecisionMethod for Approval {
         Ok(from_totals(choices, &votes, true))
     }
 
-    fn held_back_can_change(&self, tally: &Tally, _ballots: usize, held_back: usize) -> bool {
+    fn held_back_can_change(
+        &self,
+        _arguments: &Arguments,
+        tally: &Tally,
+        _ballots: usize,
+        held_back: usize,
+    ) -> bool {
         lead_can_change(tally, held_back)
     }
 }

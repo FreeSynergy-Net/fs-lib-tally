@@ -5,22 +5,39 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{need_choices, scores};
 use crate::method::DecisionMethod;
 use crate::rank::{from_totals, no_ballots};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::SystemicConsensing`](crate::Method::SystemicConsensing).
+/// Strategy for the word `systemic-consensing`.
 pub(crate) struct SystemicConsensing;
+
+impl Keyed for SystemicConsensing {
+    fn key(&self) -> &'static str {
+        "systemic-consensing"
+    }
+}
 
 impl DecisionMethod for SystemicConsensing {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Scores(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn range(&self) -> Option<(i32, i32)> {
+        Some((0, 10))
+    }
+
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
-        let all = scores("systemic consensing", choices, ballots, Some((0, 10)))?;
+        let all = scores("systemic consensing", choices, ballots, self.range())?;
         if all.is_empty() {
             return Ok(no_ballots(choices));
         }

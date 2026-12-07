@@ -2,22 +2,39 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{need_choices, scores};
 use crate::method::DecisionMethod;
 use crate::rank::{no_ballots, options, to_f64};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::Consent`](crate::Method::Consent).
+/// Strategy for the word `consent`.
 pub(crate) struct Consent;
+
+impl Keyed for Consent {
+    fn key(&self) -> &'static str {
+        "consent"
+    }
+}
 
 impl DecisionMethod for Consent {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Scores(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn range(&self) -> Option<(i32, i32)> {
+        Some((0, 1))
+    }
+
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
-        let all = scores("consent", choices, ballots, Some((0, 1)))?;
+        let all = scores("consent", choices, ballots, self.range())?;
         if all.is_empty() {
             return Ok(no_ballots(choices));
         }

@@ -1,12 +1,12 @@
 //! Plurality and the errors shared by all methods.
 mod common;
 use common::*;
-use fs_tally::{Error, Method, evaluate};
+use fs_tally::Error;
 
 #[test]
 fn most_votes_wins() {
     let t = evaluate(
-        &Method::Plurality,
+        &method("plurality"),
         &ids(&["a", "b", "c"]),
         &singles(&[("a", 2), ("b", 3), ("c", 1)]),
     )
@@ -19,7 +19,7 @@ fn most_votes_wins() {
 #[test]
 fn tie_lists_all_and_ranks_share() {
     let t = evaluate(
-        &Method::Plurality,
+        &method("plurality"),
         &ids(&["a", "b", "c", "d"]),
         &singles(&[("b", 2), ("c", 2), ("d", 1)]),
     )
@@ -36,7 +36,7 @@ fn tie_lists_all_and_ranks_share() {
 #[test]
 fn equal_values_sort_by_choice_order() {
     let t = evaluate(
-        &Method::Plurality,
+        &method("plurality"),
         &ids(&["x", "y", "z"]),
         &singles(&[("z", 1)]),
     )
@@ -48,18 +48,16 @@ fn equal_values_sort_by_choice_order() {
 #[test]
 fn no_ballots_is_undecided_for_every_method() {
     let methods = [
-        Method::Plurality,
-        Method::Majority,
-        Method::Supermajority {
-            threshold_percent: 60,
-        },
-        Method::Approval,
-        Method::Score,
-        Method::Schulze,
-        Method::InstantRunoff,
-        Method::Borda,
-        Method::Consent,
-        Method::SystemicConsensing,
+        method("plurality"),
+        method("majority"),
+        supermajority(60),
+        method("approval"),
+        method("score"),
+        method("schulze"),
+        method("instant-runoff"),
+        method("borda"),
+        method("consent"),
+        method("systemic-consensing"),
     ];
     for m in methods {
         let t = evaluate(&m, &ids(&["a", "b"]), &[]).unwrap();
@@ -72,37 +70,37 @@ fn no_ballots_is_undecided_for_every_method() {
 #[test]
 fn no_choices_is_an_error_for_every_method() {
     assert_eq!(
-        evaluate(&Method::Plurality, &[], &[]),
+        evaluate(&method("plurality"), &[], &[]),
         Err(Error::NoChoices)
     );
     assert_eq!(
-        evaluate(&Method::Schulze, &[], &[ranking(&[])]),
+        evaluate(&method("schulze"), &[], &[ranking(&[])]),
         Err(Error::NoChoices)
     );
 }
 
 #[test]
 fn wrong_ballot_form_is_refused() {
-    let r = evaluate(&Method::Plurality, &ids(&["a"]), &[ranking(&["a"])]);
+    let r = evaluate(&method("plurality"), &ids(&["a"]), &[ranking(&["a"])]);
     assert!(matches!(r, Err(Error::WrongBallot { .. })));
-    let r = evaluate(&Method::Borda, &ids(&["a"]), &[single("a")]);
+    let r = evaluate(&method("borda"), &ids(&["a"]), &[single("a")]);
     assert!(matches!(r, Err(Error::WrongBallot { .. })));
 }
 
 #[test]
 fn unknown_choice_is_refused() {
-    let r = evaluate(&Method::Plurality, &ids(&["a"]), &[single("zz")]);
+    let r = evaluate(&method("plurality"), &ids(&["a"]), &[single("zz")]);
     assert_eq!(r, Err(Error::UnknownChoice));
-    let r = evaluate(&Method::Schulze, &ids(&["a"]), &[ranking(&["a", "q"])]);
+    let r = evaluate(&method("schulze"), &ids(&["a"]), &[ranking(&["a", "q"])]);
     assert_eq!(r, Err(Error::UnknownChoice));
 }
 
 #[test]
 fn duplicates_in_one_ballot_are_invalid() {
     for (m, b) in [
-        (Method::Approval, multi(&["a", "a"])),
-        (Method::Borda, ranking(&["a", "a"])),
-        (Method::Score, scores(&[("a", 1), ("a", 2)])),
+        (method("approval"), multi(&["a", "a"])),
+        (method("borda"), ranking(&["a", "a"])),
+        (method("score"), scores(&[("a", 1), ("a", 2)])),
     ] {
         assert!(
             matches!(

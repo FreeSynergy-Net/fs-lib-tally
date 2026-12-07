@@ -8,12 +8,14 @@
 //!
 //! Pattern: Strategy.
 
+use fs_kernel_registry::Keyed;
+
 use super::read::{lists, need_choices};
 use crate::method::DecisionMethod;
 use crate::rank::{count, no_ballots, options, to_f64, undecided};
-use crate::{Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally};
 
-/// Strategy for [`Method::InstantRunoff`](crate::Method::InstantRunoff).
+/// Strategy for the word `instant-runoff`.
 pub(crate) struct InstantRunoff;
 
 /// First remaining choice of each ballot, counted; the number of non-exhausted ballots.
@@ -29,12 +31,23 @@ fn count_round(n: usize, rankings: &[Vec<usize>], alive: &[bool]) -> (Vec<i64>, 
     (votes, active)
 }
 
+impl Keyed for InstantRunoff {
+    fn key(&self) -> &'static str {
+        "instant-runoff"
+    }
+}
+
 impl DecisionMethod for InstantRunoff {
     fn accepts(&self, ballot: &Ballot) -> bool {
         matches!(ballot, Ballot::Ranking(_))
     }
 
-    fn evaluate(&self, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
+    fn evaluate(
+        &self,
+        _arguments: &Arguments,
+        choices: &[String],
+        ballots: &[Ballot],
+    ) -> Result<Tally> {
         need_choices(choices)?;
         let rankings = lists("instant runoff", choices, ballots, true)?;
         if rankings.is_empty() {
