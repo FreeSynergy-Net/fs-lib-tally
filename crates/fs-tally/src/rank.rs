@@ -37,19 +37,15 @@ pub(crate) fn options(choices: &[String], keys: &[i64], values: &[f64]) -> Vec<O
     out
 }
 
-/// Positions holding the highest key, in order.
-pub(crate) fn top(keys: &[i64]) -> Vec<usize> {
-    let best = keys.iter().copied().max();
-    keys.iter()
-        .enumerate()
-        .filter(|&(_, &k)| Some(k) == best)
-        .map(|(i, _)| i)
-        .collect()
-}
-
-/// A tally from one total per choice; all choices with the best total win.
-/// `higher_is_better` false means the lowest total wins.
-pub(crate) fn from_totals(choices: &[String], totals: &[i64], higher_is_better: bool) -> Tally {
+/// A tally from one total per choice; the best totals fill `places` places, and every choice with
+/// the total at the cut line is listed. `higher_is_better` false means the lowest total wins. Where
+/// higher is better, a place after the best total needs a total above zero.
+pub(crate) fn from_totals(
+    choices: &[String],
+    totals: &[i64],
+    higher_is_better: bool,
+    places: usize,
+) -> Tally {
     let keys: Vec<i64> = totals
         .iter()
         .map(|&t| if higher_is_better { t } else { -t })
@@ -63,17 +59,28 @@ pub(crate) fn from_totals(choices: &[String], totals: &[i64], higher_is_better: 
             "No choice received any support, so nothing is decided.",
         );
     }
-    let winners: Vec<String> = top(&keys).into_iter().map(|i| choices[i].clone()).collect();
-    let note = if winners.len() > 1 {
-        "Several choices are tied for the best result; all of them are listed as winners.".into()
+    let mut sorted = keys.clone();
+    sorted.sort_unstable_by(|a, b| b.cmp(a));
+    let best = sorted.first().copied();
+    let cut = sorted
+        .get(places.min(sorted.len()).saturating_sub(1))
+        .copied();
+    let winners: Vec<String> = (0..choices.len())
+        .filter(|&i| Some(keys[i]) >= cut)
+        .filter(|&i| Some(keys[i]) == best || !higher_is_better || totals[i] > 0)
+        .map(|i| choices[i].clone())
+        .collect();
+    let tied = winners.len() > places;
+    let note = if tied {
+        "More choices share the last place than there is room for; all of them are listed as winners."
     } else {
-        String::new()
+        ""
     };
     Tally {
-        tied: winners.len() > 1,
+        tied,
         winners,
         options: options(choices, &keys, &values),
-        note,
+        note: note.into(),
     }
 }
 
@@ -99,23 +106,26 @@ pub(crate) fn as_votes(value: f64) -> u64 {
     value.max(0.0) as u64
 }
 
-/// Votes of the best choice and its lead over the next one (`None` without a runner-up).
-pub(crate) fn top_and_lead(tally: &Tally) -> (u64, Option<u64>) {
-    let top = tally.options.first().map_or(0, |o| as_votes(o.value));
-    let lead = tally
-        .options
-        .get(1)
-        .map(|o| top.saturating_sub(as_votes(o.value)));
-    (top, lead)
+/// Votes of the best choice.
+pub(crate) fn top_votes(tally: &Tally) -> u64 {
+    tally.options.first().map_or(0, |o| as_votes(o.value))
 }
 
-/// Shared bound for plurality and approval: each held ballot adds at most 1 to any choice.
-pub(crate) fn lead_can_change(tally: &Tally, held_back: usize) -> bool {
-    if tally.winners.is_empty() {
+/// Shared bound for plurality and approval: each held ballot adds at most 1 to any choice, so the
+/// winners change only if the lowest of them is at most `held_back` above the best of the others,
+/// or a place is still free.
+pub(crate) fn lead_can_change(tally: &Tally, places: usize, held_back: usize) -> bool {
+    if tally.winners.is_empty() || tally.tied {
         return held_back > 0;
     }
-    match top_and_lead(tally).1 {
-        Some(lead) => lead <= held_back as u64,
-        None => false,
-    }
+    let (won, lost): (Vec<_>, Vec<_>) = tally
+        .options
+        .iter()
+        .partition(|o| tally.winners.contains(&o.choice));
+    let Some(best_lost) = lost.iter().map(|o| as_votes(o.value)).max() else {
+        return false;
+    };
+    let lowest_won = won.iter().map(|o| as_votes(o.value)).min().unwrap_or(0);
+    let free = won.len() < places && held_back > 0;
+    free || lowest_won.saturating_sub(best_lost) <= held_back as u64
 }

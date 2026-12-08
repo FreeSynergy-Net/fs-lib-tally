@@ -61,3 +61,29 @@ fn a_method_of_a_foreign_crate_can_return_a_tally() {
         Some(Refused::Taken("first".into()))
     );
 }
+
+/// Names the first two choices as winners and says nothing about a tie.
+struct FirstTwo;
+
+impl Keyed for FirstTwo {
+    fn key(&self) -> &'static str {
+        "first-two"
+    }
+}
+
+impl DecisionMethod for FirstTwo {
+    fn check(&self, _a: &Arguments, _choices: &[String], _ballot: &Ballot) -> Result<()> {
+        Ok(())
+    }
+
+    fn evaluate(&self, _a: &Arguments, choices: &[String], _ballots: &[Ballot]) -> Result<Tally> {
+        Ok(Tally::new(choices[..2].to_vec(), Vec::new(), ""))
+    }
+}
+
+#[test]
+fn two_winners_for_one_place_are_a_tie_without_being_said() {
+    let choices = vec!["a".to_owned(), "b".to_owned()];
+    let t = evaluate(&FirstTwo, &Arguments::new(), &choices, &[]).unwrap();
+    assert!(t.tied);
+}

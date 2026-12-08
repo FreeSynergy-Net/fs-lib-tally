@@ -6,6 +6,7 @@ use std::slice::from_ref;
 
 use fs_kernel_registry::Keyed;
 
+use super::places::places;
 use super::read::{lists, need_choices};
 use crate::method::DecisionMethod;
 use crate::rank::{count, from_totals, no_ballots};
@@ -25,13 +26,18 @@ impl DecisionMethod for Borda {
         lists("borda", choices, from_ref(ballot), true).map(drop)
     }
 
+    fn check_arguments(&self, arguments: &Arguments) -> Result<()> {
+        places(arguments).map(drop)
+    }
+
     fn evaluate(
         &self,
-        _arguments: &Arguments,
+        arguments: &Arguments,
         choices: &[String],
         ballots: &[Ballot],
     ) -> Result<Tally> {
         need_choices(choices)?;
+        let places = places(arguments)?;
         let rankings = lists("borda", choices, ballots, true)?;
         if rankings.is_empty() {
             return Ok(no_ballots(choices));
@@ -43,6 +49,6 @@ impl DecisionMethod for Borda {
                 points[i] += n - 1 - count(pos);
             }
         }
-        Ok(from_totals(choices, &points, true))
+        Ok(from_totals(choices, &points, true, places))
     }
 }

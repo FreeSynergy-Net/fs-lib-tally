@@ -17,17 +17,14 @@ pub(super) trait Test: 'static {
     fn answer(counted: &Counted, choice: Option<&str>) -> Answer;
 }
 
-/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one. A tie is nobody's
-/// win.
+/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one.
 pub(super) struct Passed;
 
 impl Test for Passed {
     const KEY: &'static str = "tally.passed";
 
     fn answer(counted: &Counted, choice: Option<&str>) -> Answer {
-        if counted.tied {
-            counted.undecided()
-        } else if choice.is_none_or(|c| counted.winners.contains_key(c)) {
+        if choice.is_none_or(|c| counted.winners.contains_key(c)) {
             Answer::Yes
         } else {
             Answer::No
@@ -79,7 +76,8 @@ impl<T: Test> Condition for Leaf<T> {
     fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
         let answer = match Counted::read(&self.about) {
             Some(counted) if counted.closed => {
-                if counted.winners.is_empty() {
+                // A tie is nobody's win, whichever leaf asks.
+                if counted.winners.is_empty() || counted.tied {
                     counted.undecided()
                 } else {
                     T::answer(&counted, self.choice.as_deref())

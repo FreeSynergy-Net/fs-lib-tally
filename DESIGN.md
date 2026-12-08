@@ -20,7 +20,7 @@ Patterns: Strategy in a Registry (`DecisionMethod`, one struct per method, found
 Rules that do not bend:
 
 - A ballot without content is dropped before counting; a ballot the method's `check` refuses is an error that says why.
-- No method uses chance. Equal results share a rank; several winners are listed together, and `Tally::tied` says whether they share one place. A draw is a step of its own that the caller asks for.
+- No method uses chance. Equal results share a rank; several winners are listed together, and `Tally::tied` says whether there are more of them than places (argument `places` of the methods that count totals, default 1; consent has its own rule). A draw is a step of its own that the caller asks for.
 - Held-back answers (`evaluate_with_held_back`): if the answers that are not shown could change a decided result, nobody is named.
 - Schulze uses winning votes as the strength of a pairwise defeat; unranked choices are below every ranked one and equal to each other.
 - Systemic consensing is provisional: a choice missing from a ballot counts as resistance 10.
@@ -39,4 +39,4 @@ Oracles: the Schulze example of 45 voters (E wins; order E, A, C, B, D) from Sch
 
 ## Not here
 
-Storage, anonymity, tokens, minimum group (`fs-ballot`); weights of voters; multi-winner and proportional methods; any clock.
+Storage, anonymity, tokens, minimum group (`fs-ballot`); weights of voters; proportional and other multi-winner methods (`places` only takes the best so many); any clock.

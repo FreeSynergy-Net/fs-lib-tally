@@ -5,6 +5,7 @@ mod availability;
 mod borda;
 mod consent;
 mod majority;
+mod places;
 mod plurality;
 mod read;
 mod runoff;

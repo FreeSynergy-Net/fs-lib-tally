@@ -38,7 +38,7 @@ Things to know:
 
 - It does not store anything, and it does not know who voted. Anonymity and one-vote-per-person are the job of the urn library `fs-ballot`.
 - Who may vote, the smallest group size and the deadline are not here. The program that uses this library decides that before the vote.
-- No rules for seats (multi-winner methods), no proportional methods.
+- No rules for seats and no proportional methods. The argument `places` (plurality, approval, score, Borda, systemic consensing; default 1) only takes the best so many; more choices at the cut line than places is a tie.
 
 ## Part of FreeSynergy
 

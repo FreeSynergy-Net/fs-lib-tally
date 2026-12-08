@@ -21,7 +21,7 @@ pub(crate) fn decide_by_share(
         votes[p] += 1;
     }
     let n = picks.len() as u64;
-    let tally = from_totals(choices, &votes, true);
+    let tally = from_totals(choices, &votes, true, 1);
     if let Some(i) = votes.iter().position(|&v| passes(v.unsigned_abs(), n)) {
         return Tally {
             winners: vec![choices[i].clone()],

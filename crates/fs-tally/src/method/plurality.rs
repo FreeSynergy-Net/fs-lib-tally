@@ -1,4 +1,4 @@
-//! Plurality: one choice per ballot, most votes wins, a tie lists all tied.
+//! Plurality: one choice per ballot, most votes wins (argument `places`: the first so many), a tie lists all tied.
 //!
 //! Pattern: Strategy.
 
@@ -6,6 +6,7 @@ use std::slice::from_ref;
 
 use fs_kernel_registry::Keyed;
 
+use super::places::places;
 use super::read::{need_choices, singles};
 use crate::method::DecisionMethod;
 use crate::rank::{from_totals, lead_can_change, no_ballots};
@@ -25,13 +26,18 @@ impl DecisionMethod for Plurality {
         singles("plurality", choices, from_ref(ballot)).map(drop)
     }
 
+    fn check_arguments(&self, arguments: &Arguments) -> Result<()> {
+        places(arguments).map(drop)
+    }
+
     fn evaluate(
         &self,
-        _arguments: &Arguments,
+        arguments: &Arguments,
         choices: &[String],
         ballots: &[Ballot],
     ) -> Result<Tally> {
         need_choices(choices)?;
+        let places = places(arguments)?;
         let picks = singles("plurality", choices, ballots)?;
         if picks.is_empty() {
             return Ok(no_ballots(choices));
@@ -40,16 +46,16 @@ impl DecisionMethod for Plurality {
         for p in picks {
             votes[p] += 1;
         }
-        Ok(from_totals(choices, &votes, true))
+        Ok(from_totals(choices, &votes, true, places))
     }
 
     fn held_back_can_change(
         &self,
-        _arguments: &Arguments,
+        arguments: &Arguments,
         tally: &Tally,
         _ballots: usize,
         held_back: usize,
     ) -> bool {
-        lead_can_change(tally, held_back)
+        places(arguments).map_or(true, |n| lead_can_change(tally, n, held_back))
     }
 }

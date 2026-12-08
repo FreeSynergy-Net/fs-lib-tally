@@ -9,7 +9,7 @@ use fs_kernel_registry::Keyed;
 use super::read::{need_choices, singles};
 use super::share::decide_by_share;
 use crate::method::DecisionMethod;
-use crate::rank::top_and_lead;
+use crate::rank::top_votes;
 use crate::{Arguments, Ballot, Result, Tally};
 
 /// Strategy for the word `majority`.
@@ -53,7 +53,7 @@ impl DecisionMethod for Majority {
         if tally.winners.is_empty() {
             return held_back > 0;
         }
-        let votes = top_and_lead(tally).0;
+        let votes = top_votes(tally);
         votes * 2 <= (ballots + held_back) as u64
     }
 }

@@ -9,7 +9,7 @@ use fs_kernel_registry::Keyed;
 use super::read::{need_choices, singles};
 use super::share::decide_by_share;
 use crate::method::DecisionMethod;
-use crate::rank::top_and_lead;
+use crate::rank::top_votes;
 use crate::{Arguments, Ballot, Error, Result, Tally};
 
 /// The name of the one argument.
@@ -78,7 +78,7 @@ impl DecisionMethod for Supermajority {
         let Ok(t) = threshold(arguments) else {
             return true;
         };
-        let votes = top_and_lead(tally).0;
+        let votes = top_votes(tally);
         votes * 100 < t * (ballots + held_back) as u64
     }
 }

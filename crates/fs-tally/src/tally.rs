@@ -24,8 +24,9 @@ pub struct Tally {
     pub options: Vec<OptionResult>,
     /// Plain-English explanation when nothing is decided or a tie needs reading.
     pub note: String,
-    /// The several `winners` are ONE place shared by a tie, so none of them has won over the others.
-    /// `false` where there is one winner, none, or several places that all win (consent).
+    /// More `winners` than places: they share the last place there is, so none of them has passed.
+    /// `false` where every winner has a place of its own, also under consent, where each choice without
+    /// an objection passes on its own.
     pub tied: bool,
 }
 
@@ -45,18 +46,20 @@ impl OptionResult {
 impl Tally {
     /// The outcome of one evaluation: the winners (empty when nothing is decided), every choice
     /// sorted by rank, and the plain-English note.
+    ///
+    /// More than one winner is a tie: [`new`](Self::new) assumes one place. A method that offers more
+    /// places sets [`tied`](Self::tied) to "more winners than places".
     #[must_use]
     pub fn new(winners: Vec<String>, options: Vec<OptionResult>, note: impl Into<String>) -> Self {
         Self {
+            tied: winners.len() > 1,
             winners,
             options,
             note: note.into(),
-            tied: false,
         }
     }
 
-    /// Says that the winners share one place ([`tied`](Self::tied)). A method that lists all tied
-    /// choices as winners has to call this.
+    /// Says that the winners share one place ([`tied`](Self::tied)), whatever their number.
     #[must_use]
     pub fn with_tie(mut self) -> Self {
         self.tied = true;

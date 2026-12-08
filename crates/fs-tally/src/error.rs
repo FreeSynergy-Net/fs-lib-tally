@@ -20,6 +20,9 @@ pub enum Error {
     /// The supermajority threshold is outside 51..=100.
     #[error("invalid threshold {0}: must be 51..=100")]
     InvalidThreshold(i64),
+    /// `places` is below one.
+    #[error("invalid places {0}: must be at least 1")]
+    InvalidPlaces(i64),
     /// The method does not know an argument with this name.
     #[error("unknown argument {0}")]
     UnknownArgument(String),

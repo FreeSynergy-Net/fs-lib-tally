@@ -6,6 +6,7 @@ use std::slice::from_ref;
 
 use fs_kernel_registry::Keyed;
 
+use super::places::places;
 use super::read::{need_choices, scores};
 use crate::method::DecisionMethod;
 use crate::rank::{from_totals, no_ballots};
@@ -25,13 +26,18 @@ impl DecisionMethod for Score {
         scores("score", choices, from_ref(ballot), self.range()).map(drop)
     }
 
+    fn check_arguments(&self, arguments: &Arguments) -> Result<()> {
+        places(arguments).map(drop)
+    }
+
     fn evaluate(
         &self,
-        _arguments: &Arguments,
+        arguments: &Arguments,
         choices: &[String],
         ballots: &[Ballot],
     ) -> Result<Tally> {
         need_choices(choices)?;
+        let places = places(arguments)?;
         let all = scores("score", choices, ballots, self.range())?;
         if all.is_empty() {
             return Ok(no_ballots(choices));
@@ -40,6 +46,6 @@ impl DecisionMethod for Score {
         for (i, s) in all.into_iter().flatten() {
             sums[i] += i64::from(s);
         }
-        Ok(from_totals(choices, &sums, true))
+        Ok(from_totals(choices, &sums, true, places))
     }
 }

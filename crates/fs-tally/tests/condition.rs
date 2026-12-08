@@ -154,14 +154,35 @@ async fn several_real_winners_all_pass() {
     let both_of_them = Ballot::Multiple(vec!["a".into(), "b".into()]);
     let approval = vec![both_of_them.clone(), both_of_them];
     let consent = vec![Ballot::Scores(vec![("a".into(), 0), ("b".into(), 0)])];
-    for (word, ballots) in [("approval", approval), ("consent", consent)] {
-        let tally = count(word, &ballots);
+    let two_places = Arguments::new().with("places", 2);
+    for (word, arguments, ballots) in [
+        ("approval", two_places, approval),
+        ("consent", Arguments::new(), consent),
+    ] {
+        let methods = methods();
+        let method = methods.get(word).unwrap();
+        let tally = evaluate(method, &arguments, &choices(), &ballots).unwrap();
         assert!(!tally.tied && tally.winners.len() == 2, "{word}");
         let about = facts(&tally, &ballots, 0, true);
         for choice in ["a", "b"] {
             let passed = spec("tally.passed", &[("choice", choice)]);
             assert_eq!(ask(&passed, &about).await, Answer::Yes, "{word}");
         }
+    }
+}
+
+/// One place, everybody approved both: unanimous, yet neither has won over the other.
+#[tokio::test]
+async fn consensus_answers_a_tie_like_passed() {
+    let both_of_them = Ballot::Multiple(vec!["a".into(), "b".into()]);
+    let ballots = vec![both_of_them.clone(), both_of_them];
+    let tally = count("approval", &ballots);
+    assert!(tally.tied);
+    for args in [&[][..], &[("choice", "a")], &[("choice", "b")]] {
+        let about = facts(&tally, &ballots, 0, true);
+        assert_eq!(both(&about, args).await, (Answer::No, Answer::No));
+        let about = facts(&tally, &ballots, 1, true);
+        assert_eq!(both(&about, args).await, (Answer::Open, Answer::Open));
     }
 }
 
