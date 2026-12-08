@@ -11,20 +11,23 @@ use fs_types::Utc;
 
 use super::facts::Counted;
 
-/// Pattern: Strategy – one question to a counted result that HAS winners.
+/// Pattern: Strategy – one question to a CLOSED counted result that has winners.
 pub(super) trait Test: 'static {
     const KEY: &'static str;
     fn answer(counted: &Counted, choice: Option<&str>) -> Answer;
 }
 
-/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one.
+/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one. A tie is nobody's
+/// win.
 pub(super) struct Passed;
 
 impl Test for Passed {
     const KEY: &'static str = "tally.passed";
 
     fn answer(counted: &Counted, choice: Option<&str>) -> Answer {
-        if choice.is_none_or(|c| counted.winners.contains_key(c)) {
+        if counted.tied {
+            counted.undecided()
+        } else if choice.is_none_or(|c| counted.winners.contains_key(c)) {
             Answer::Yes
         } else {
             Answer::No
@@ -32,7 +35,8 @@ impl Test for Passed {
     }
 }
 
-/// A winner (with `choice`, that one) has EVERY ballot for it, 100 %.
+/// A winner (with `choice`, that one) has every COUNTED ballot for it, 100 %. An empty ballot is not counted and so is
+/// no voice against.
 pub(super) struct Consensus;
 
 impl Test for Consensus {
@@ -54,6 +58,17 @@ impl Test for Consensus {
     }
 }
 
+impl Counted {
+    /// Closed, and nobody has passed: No, unless an answer not seen yet could still say otherwise.
+    fn undecided(&self) -> Answer {
+        if self.held_back > 0 {
+            Answer::Open
+        } else {
+            Answer::No
+        }
+    }
+}
+
 pub(super) struct Leaf<T: Test> {
     pub test: PhantomData<T>,
     pub choice: Option<String>,
@@ -63,8 +78,12 @@ pub(super) struct Leaf<T: Test> {
 impl<T: Test> Condition for Leaf<T> {
     fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
         let answer = match Counted::read(&self.about) {
-            Some(counted) if !counted.winners.is_empty() => {
-                T::answer(&counted, self.choice.as_deref())
+            Some(counted) if counted.closed => {
+                if counted.winners.is_empty() {
+                    counted.undecided()
+                } else {
+                    T::answer(&counted, self.choice.as_deref())
+                }
             }
             _ => Answer::Open,
         };

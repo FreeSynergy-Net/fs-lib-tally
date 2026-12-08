@@ -106,6 +106,7 @@ impl DecisionMethod for Schulze {
             ""
         };
         Ok(Tally {
+            tied: winners.len() > 1,
             winners,
             options: options(choices, &keys, &values),
             note: note.into(),

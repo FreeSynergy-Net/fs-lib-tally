@@ -13,6 +13,8 @@ mod availability;
 mod ballot;
 #[cfg(feature = "condition")]
 pub mod condition;
+#[cfg(feature = "draw")]
+pub mod draw;
 mod error;
 mod method;
 mod rank;

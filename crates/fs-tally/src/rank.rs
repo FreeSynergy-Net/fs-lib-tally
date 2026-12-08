@@ -70,6 +70,7 @@ pub(crate) fn from_totals(choices: &[String], totals: &[i64], higher_is_better: 
         String::new()
     };
     Tally {
+        tied: winners.len() > 1,
         winners,
         options: options(choices, &keys, &values),
         note,
@@ -82,6 +83,7 @@ pub(crate) fn undecided(choices: &[String], keys: &[i64], values: &[f64], note: 
         winners: Vec::new(),
         options: options(choices, keys, values),
         note: note.into(),
+        tied: false,
     }
 }
 

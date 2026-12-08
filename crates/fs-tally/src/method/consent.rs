@@ -61,6 +61,8 @@ impl DecisionMethod for Consent {
             winners,
             options: options(choices, &keys, &values),
             note: note.into(),
+            // Every choice without an objection passes on its own: several places, not one.
+            tied: false,
         })
     }
 }

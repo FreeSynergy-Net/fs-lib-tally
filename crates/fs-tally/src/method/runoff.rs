@@ -88,6 +88,7 @@ impl DecisionMethod for InstantRunoff {
                     winners: vec![choices[w].clone()],
                     options: options(choices, &key, &value),
                     note,
+                    tied: false,
                 });
             }
             if out.len() == left.len() {

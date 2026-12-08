@@ -6,12 +6,14 @@ Version = tag; all crates of the workspace carry the same version (ADR 0064, num
 
 ### English
 
-- New feature `condition`: the leaves `tally.passed` (the method named a winner; with `choice`, that one) and `tally.consensus` (every ballot is for a winner) as conditions of the interface contract, read from the facts `condition::facts` makes of a result. No winner is `Open`. A ranking or scores do not say who is "for", so consensus stays `Open` there.
+- New feature `condition`: the leaves `tally.passed` (the method named a winner; with `choice`, that one) and `tally.consensus` (every counted ballot is for a winner; an empty ballot is no voice against) as conditions of the interface contract, read from the facts `condition::facts` makes of a result. The caller says whether the count is closed: a running count is `Open`, a closed one without a winner is `No` (`Open` while answers are held back). A ranking or scores do not say who is "for", so consensus stays `Open` there.
+- New field `Tally::tied` (and `Tally::with_tie` for methods of other crates): the several winners share one place. Plurality, approval, score, Schulze, Borda and systemic consensing set it; consent does not. Approval does not either when more than half of the ballots approve each of the leading choices: then they all win. A tie passes nobody.
+- New feature `draw`: draws every participant can check, rule `draw.sha256.v1`, the seed comes from the caller. `lot` (without putting back) and `chance` (with putting back) behind the trait `Draw`; new error `InvalidDraw`. Uses `sha2`.
 - Written with the help of Claude (Anthropic).
 
 ### Deutsch
 
-- Neues Feature `condition`: die Blätter `tally.passed` (das Verfahren nennt einen Sieger; mit `choice` diesen) und `tally.consensus` (jeder Stimmzettel ist für einen Sieger) als Bedingungen des Vertrags, gelesen aus den Angaben von `condition::facts`. Ohne Sieger `Open`; bei Rangfolge oder Punkten bleibt der Konsens `Open`. Geschrieben mit Hilfe von Claude (Anthropic).
+- Neues Feature `condition`: die Blätter `tally.passed` (das Verfahren nennt einen Sieger; mit `choice` diesen) und `tally.consensus` (jeder GEZÄHLTE Stimmzettel ist für einen Sieger; ein leerer ist keine Gegenstimme) als Bedingungen des Vertrags, gelesen aus den Angaben von `condition::facts`. Der Aufrufer sagt, ob die Zählung geschlossen ist: laufend `Open`, geschlossen ohne Sieger `No` (`Open`, solange Antworten zurückgehalten werden); bei Rangfolge oder Punkten bleibt der Konsens `Open`. Neues Feld `Tally::tied` (und `Tally::with_tie`): mehrere Sieger teilen sich einen Platz; ein Gleichstand besteht für niemanden. Bei Approval gewinnen alle, wenn jeden der Vordersten mehr als die Hälfte billigt. Neues Feature `draw`: nachprüfbare Auslosung nach `draw.sha256.v1`, der Startwert kommt vom Aufrufer; `lot` (ohne Zurücklegen) und `chance` (mit Zurücklegen) hinter dem Trait `Draw`. Geschrieben mit Hilfe von Claude (Anthropic).
 
 ## 0.3.0
 
