@@ -7,7 +7,7 @@
 //! unsigned big-endian number. If `x >= 2^256 - (2^256 mod m)` it is thrown away (it would favour the low positions),
 //! else it is the next pick: position `x mod m`. In both cases `k` goes up by one; this ends with `n` picks.
 
-use super::strategy::{Draw, hash, sorted};
+use super::strategy::{LotOrder, hash, sorted};
 use crate::{Keyed, Result};
 
 /// Strategy for the word `chance`: every pick is from all candidates, `n` is free.
@@ -19,8 +19,8 @@ impl Keyed for Chance {
     }
 }
 
-impl Draw for Chance {
-    fn draw(&self, seed: &[u8], candidates: &[String], n: usize) -> Result<Vec<String>> {
+impl LotOrder for Chance {
+    fn order(&self, seed: &[u8], candidates: &[String], n: usize) -> Result<Vec<String>> {
         let ids = sorted(seed, candidates)?;
         Ok((0_u64..)
             .filter_map(|k| position(&hash(seed, 0x01, &k.to_be_bytes()), ids.len()))

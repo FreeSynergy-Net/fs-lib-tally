@@ -85,5 +85,5 @@ impl DecisionMethod for FirstTwo {
 fn two_winners_for_one_place_are_a_tie_without_being_said() {
     let choices = vec!["a".to_owned(), "b".to_owned()];
     let t = evaluate(&FirstTwo, &Arguments::new(), &choices, &[]).unwrap();
-    assert!(t.tied);
+    assert!(t.tie.is_some());
 }

@@ -15,9 +15,14 @@ use super::facts::Counted;
 pub(super) trait Test: 'static {
     const KEY: &'static str;
     fn answer(counted: &Counted, choice: Option<&str>) -> Answer;
+    /// Whether a tie at the cut line leaves this question undecided.
+    fn waits_for_the_tie(counted: &Counted, _choice: Option<&str>) -> bool {
+        !counted.at_cut.is_empty()
+    }
 }
 
-/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one.
+/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one, which has passed
+/// also beside a tie it is not part of.
 pub(super) struct Passed;
 
 impl Test for Passed {
@@ -29,6 +34,10 @@ impl Test for Passed {
         } else {
             Answer::No
         }
+    }
+
+    fn waits_for_the_tie(counted: &Counted, choice: Option<&str>) -> bool {
+        choice.map_or(!counted.at_cut.is_empty(), |c| counted.at_cut.contains(c))
     }
 }
 
@@ -76,8 +85,10 @@ impl<T: Test> Condition for Leaf<T> {
     fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
         let answer = match Counted::read(&self.about) {
             Some(counted) if counted.closed => {
-                // A tie is nobody's win, whichever leaf asks.
-                if counted.winners.is_empty() || counted.tied {
+                // A tied choice has not won, whichever leaf asks.
+                if counted.winners.is_empty()
+                    || T::waits_for_the_tie(&counted, self.choice.as_deref())
+                {
                     counted.undecided()
                 } else {
                     T::answer(&counted, self.choice.as_deref())

@@ -91,7 +91,7 @@ pub fn evaluate_with_held_back(
         && method.held_back_can_change(arguments, &tally, ballots.len(), held_back)
     {
         tally.winners.clear();
-        tally.tied = false;
+        tally.tie = None;
         tally.note = format!(
             "{held_back} held-back answers could change the result, so it is not decided yet."
         );

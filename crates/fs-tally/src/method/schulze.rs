@@ -13,7 +13,7 @@ use fs_kernel_registry::Keyed;
 use super::read::{lists, need_choices};
 use crate::method::DecisionMethod;
 use crate::rank::{count, no_ballots, options, to_f64};
-use crate::{Arguments, Ballot, Result, Tally};
+use crate::{Arguments, Ballot, Result, Tally, Tie};
 
 /// Strategy for the word `schulze`.
 pub(crate) struct Schulze;
@@ -106,7 +106,7 @@ impl DecisionMethod for Schulze {
             ""
         };
         Ok(Tally {
-            tied: winners.len() > 1,
+            tie: (winners.len() > 1).then(|| Tie::new(winners.clone(), 1)),
             winners,
             options: options(choices, &keys, &values),
             note: note.into(),

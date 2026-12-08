@@ -26,7 +26,7 @@ pub(crate) fn decide_by_share(
         return Tally {
             winners: vec![choices[i].clone()],
             note: String::new(),
-            tied: false,
+            tie: None,
             ..tally
         };
     }

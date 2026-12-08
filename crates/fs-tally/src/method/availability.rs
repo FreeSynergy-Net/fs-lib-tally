@@ -79,7 +79,7 @@ impl DecisionMethod for Availability {
             winners: vec![choices[best].clone()],
             options: options(choices, &keys, &values),
             note: RULE.into(),
-            tied: false,
+            tie: None,
         })
     }
 }

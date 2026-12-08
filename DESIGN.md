@@ -1,6 +1,6 @@
 # fs-tally: Design
 
-`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: by default it depends only on `thiserror` and the leaf crate `fs-kernel-registry`; the feature `condition` adds the interface contract, the feature `draw` adds `sha2`.
+`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: by default it depends only on `thiserror` and the leaf crate `fs-kernel-registry`; the feature `condition` adds the interface contract, the feature `lots` adds `sha2`.
 
 ## Place in the family (whose data?)
 
@@ -20,18 +20,18 @@ Patterns: Strategy in a Registry (`DecisionMethod`, one struct per method, found
 Rules that do not bend:
 
 - A ballot without content is dropped before counting; a ballot the method's `check` refuses is an error that says why.
-- No method uses chance. Equal results share a rank; several winners are listed together, and `Tally::tied` says whether there are more of them than places (argument `places` of the methods that count totals, default 1; consent has its own rule). A draw is a step of its own that the caller asks for.
+- No method uses chance. Equal results share a rank; several winners are listed together, and `Tally::tie` says which of them are at the cut line with more of them than places left, and how many are left (argument `places` of the methods that count totals, default 1; consent has its own rule). Winners above the cut have passed. A lot order is a step of its own that the caller asks for, over the tied choices only.
 - Held-back answers (`evaluate_with_held_back`): if the answers that are not shown could change a decided result, nobody is named.
 - Schulze uses winning votes as the strength of a pairwise defeat; unranked choices are below every ranked one and equal to each other.
 - Systemic consensing is provisional: a choice missing from a ballot counts as resistance 10.
 
 ## Conditions (feature `condition`)
 
-Pattern: Specification (leaves of the contract's Composite), Factory Method in a Registry. `tally.passed` and `tally.consensus` read only the `about.tally.` facts of `condition::facts`, never the bus. Unreadable facts or a count that is not closed = `Open`; closed without a winner or with a tie = `No` (`Open` while answers are held back). "For" is counted only where the gesture says it (single choice, approval), over the counted ballots; held-back answers keep unanimity `Open`.
+Pattern: Specification (leaves of the contract's Composite), Factory Method in a Registry. `tally.passed` and `tally.consensus` read only the `about.tally.` facts of `condition::facts`, never the bus. Unreadable facts or a count that is not closed = `Open`; closed without a winner = `No` (`Open` while answers are held back). With a tie the same holds for a tied choice, for the question without `choice` and for consensus; `tally.passed` with a winner above the cut is `Yes`. The facts name the tied choices (`about.tally.at-cut.<id>`), their number (`about.tally.tied`) and the places left (`about.tally.places-left`); facts that do not add up are unreadable. "For" is counted only where the gesture says it (single choice, approval), over the counted ballots; held-back answers keep unanimity `Open`.
 
-## Draws (feature `draw`)
+## Lot orders (feature `lots`)
 
-Pattern: Strategy in a Registry (`Draw`: `Lot`, `Chance`). Pure functions of (seed, candidates), rule `draw.sha256.v1`; the encodings stand in the module docs of `draw`, the test vectors are made with `sha256sum`. Where the seed comes from (commit and reveal, a beacon) is the matter of the module that owns the decision.
+Pattern: Strategy in a Registry (`LotOrder`: `Lot`, `Chance`). Pure functions of (seed, candidates), rule `lot.sha256.v1`; the encodings stand in the module docs of `lots`, the test vectors are made with `sha256sum`. Where the seed comes from (commit and reveal, a beacon) is the matter of the module that owns the decision.
 
 ## Tests
 

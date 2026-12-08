@@ -24,10 +24,28 @@ pub struct Tally {
     pub options: Vec<OptionResult>,
     /// Plain-English explanation when nothing is decided or a tie needs reading.
     pub note: String,
-    /// More `winners` than places: they share the last place there is, so none of them has passed.
-    /// `false` where every winner has a place of its own, also under consent, where each choice without
-    /// an objection passes on its own.
-    pub tied: bool,
+    /// The tie at the cut line, `None` where every winner has a place of its own (also under consent,
+    /// where each choice without an objection passes on its own). A winner that is not in the tie has passed.
+    pub tie: Option<Tie>,
+}
+
+/// The winners at the cut line that are more than the places left there: none of them has passed.
+/// A lot order over a result takes [`choices`](Self::choices) for [`places`](Self::places), never all winners.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Tie {
+    /// The tied choice ids, some or all of the winners.
+    pub choices: Vec<String>,
+    /// The places left for them: at least one, fewer than `choices`.
+    pub places: usize,
+}
+
+impl Tie {
+    /// `choices` share `places` places.
+    #[must_use]
+    pub fn new(choices: Vec<String>, places: usize) -> Self {
+        Self { choices, places }
+    }
 }
 
 impl OptionResult {
@@ -47,22 +65,22 @@ impl Tally {
     /// The outcome of one evaluation: the winners (empty when nothing is decided), every choice
     /// sorted by rank, and the plain-English note.
     ///
-    /// More than one winner is a tie: [`new`](Self::new) assumes one place. A method that offers more
-    /// places sets [`tied`](Self::tied) to "more winners than places".
+    /// More than one winner is a tie of all of them: [`new`](Self::new) assumes one place. A method that
+    /// offers more places sets [`tie`](Self::tie) itself.
     #[must_use]
     pub fn new(winners: Vec<String>, options: Vec<OptionResult>, note: impl Into<String>) -> Self {
         Self {
-            tied: winners.len() > 1,
+            tie: (winners.len() > 1).then(|| Tie::new(winners.clone(), 1)),
             winners,
             options,
             note: note.into(),
         }
     }
 
-    /// Says that the winners share one place ([`tied`](Self::tied)), whatever their number.
+    /// Says that all winners share one place ([`tie`](Self::tie)), whatever their number.
     #[must_use]
     pub fn with_tie(mut self) -> Self {
-        self.tied = true;
+        self.tie = Some(Tie::new(self.winners.clone(), 1));
         self
     }
 }

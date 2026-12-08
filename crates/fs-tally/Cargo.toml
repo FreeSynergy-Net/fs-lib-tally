@@ -22,8 +22,8 @@ thiserror = "2"
 [features]
 # The leaves `tally.passed` and `tally.consensus`.
 condition = ["dep:fs-interfaces", "dep:fs-types"]
-# Checkable draws (`lot`, `chance`) from a seed the caller brings.
-draw = ["dep:sha2"]
+# Checkable lot orders (`lot`, `chance`) from a seed the caller brings.
+lots = ["dep:sha2"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

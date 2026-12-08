@@ -35,9 +35,9 @@ pub enum Error {
     /// A ballot is malformed (duplicate choice, score out of range).
     #[error("invalid ballot: {0}")]
     InvalidBallot(String),
-    /// A draw cannot be made from this input (empty seed, a candidate twice, more lots than candidates).
-    #[error("invalid draw: {0}")]
-    InvalidDraw(String),
+    /// No lot order can be made from this input (empty seed, a candidate twice, more lots than candidates).
+    #[error("invalid lot order: {0}")]
+    InvalidLot(String),
 }
 
 /// Result type of this crate.

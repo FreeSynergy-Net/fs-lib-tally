@@ -13,9 +13,9 @@ mod availability;
 mod ballot;
 #[cfg(feature = "condition")]
 pub mod condition;
-#[cfg(feature = "draw")]
-pub mod draw;
 mod error;
+#[cfg(feature = "lots")]
+pub mod lots;
 mod method;
 mod rank;
 mod registry;
@@ -28,4 +28,4 @@ pub use error::{Error, Result};
 pub use fs_kernel_registry::{Keyed, Refused, Registry};
 pub use method::DecisionMethod;
 pub use registry::{evaluate, evaluate_with_held_back, methods};
-pub use tally::{OptionResult, Tally};
+pub use tally::{OptionResult, Tally, Tie};

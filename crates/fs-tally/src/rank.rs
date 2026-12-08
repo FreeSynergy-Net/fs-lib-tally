@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template method as free functions (methods supply keys, this builds the `Tally`).
 
-use crate::{OptionResult, Tally};
+use crate::{OptionResult, Tally, Tie};
 
 /// Note used by every method when there are no ballots.
 pub(crate) const NO_BALLOTS: &str = "No ballots were cast, so nothing is decided.";
@@ -65,19 +65,29 @@ pub(crate) fn from_totals(
     let cut = sorted
         .get(places.min(sorted.len()).saturating_sub(1))
         .copied();
-    let winners: Vec<String> = (0..choices.len())
+    let won: Vec<usize> = (0..choices.len())
         .filter(|&i| Some(keys[i]) >= cut)
         .filter(|&i| Some(keys[i]) == best || !higher_is_better || totals[i] > 0)
-        .map(|i| choices[i].clone())
         .collect();
-    let tied = winners.len() > places;
-    let note = if tied {
+    let name = |&i: &usize| choices[i].clone();
+    let winners: Vec<String> = won.iter().map(name).collect();
+    // Too many winners: those with the total at the cut share what the ones above leave over.
+    let tie = (won.len() > places).then(|| {
+        let at_cut: Vec<usize> = won
+            .iter()
+            .copied()
+            .filter(|&i| Some(keys[i]) == cut)
+            .collect();
+        let above = won.len() - at_cut.len();
+        Tie::new(at_cut.iter().map(name).collect(), places - above)
+    });
+    let note = if tie.is_some() {
         "More choices share the last place than there is room for; all of them are listed as winners."
     } else {
         ""
     };
     Tally {
-        tied,
+        tie,
         winners,
         options: options(choices, &keys, &values),
         note: note.into(),
@@ -90,7 +100,7 @@ pub(crate) fn undecided(choices: &[String], keys: &[i64], values: &[f64], note: 
         winners: Vec::new(),
         options: options(choices, keys, values),
         note: note.into(),
-        tied: false,
+        tie: None,
     }
 }
 
@@ -115,7 +125,7 @@ pub(crate) fn top_votes(tally: &Tally) -> u64 {
 /// winners change only if the lowest of them is at most `held_back` above the best of the others,
 /// or a place is still free.
 pub(crate) fn lead_can_change(tally: &Tally, places: usize, held_back: usize) -> bool {
-    if tally.winners.is_empty() || tally.tied {
+    if tally.winners.is_empty() || tally.tie.is_some() {
         return held_back > 0;
     }
     let (won, lost): (Vec<_>, Vec<_>) = tally

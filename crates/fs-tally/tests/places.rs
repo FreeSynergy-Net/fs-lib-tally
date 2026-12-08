@@ -24,7 +24,7 @@ fn one_place_and_an_equal_top_is_a_tie_also_above_half() {
     for m in [method("approval"), places("approval", 1)] {
         let t = evaluate(&m, &ids(&["a", "b"]), &ballots).unwrap();
         assert_eq!(winners(&t), ["a", "b"]);
-        assert!(t.tied);
+        assert!(t.tie.is_some());
     }
 }
 
@@ -34,18 +34,19 @@ fn two_places_take_two_at_the_top_and_tie_with_three_at_the_cut() {
     let two = approvals(&[(&["a", "b"], 3), (&["c"], 1)]);
     let t = evaluate(&places("approval", 2), &choices, &two).unwrap();
     assert_eq!(winners(&t), ["a", "b"]);
-    assert!(!t.tied);
+    assert!(t.tie.is_none());
 
     let three = approvals(&[(&["a", "b", "c"], 3)]);
     let t = evaluate(&places("approval", 2), &choices, &three).unwrap();
     assert_eq!(winners(&t), ["a", "b", "c"]);
-    assert!(t.tied);
+    assert!(t.tie.is_some());
 
     // One is clearly in, two share the second place: three at the cut for two places.
     let behind = approvals(&[(&["a", "b", "c"], 2), (&["a"], 1)]);
     let t = evaluate(&places("approval", 2), &choices, &behind).unwrap();
     assert_eq!(winners(&t), ["a", "b", "c"]);
-    assert!(t.tied);
+    let tie = t.tie.unwrap();
+    assert_eq!((tie.choices, tie.places), (ids(&["b", "c"]), 1));
 }
 
 #[test]
@@ -67,7 +68,7 @@ fn every_method_that_counts_totals_takes_places() {
     for (word, ballots) in cases {
         let t = evaluate(&places(word, 2), &choices, &ballots).unwrap();
         assert_eq!(winners(&t), ["a", "b"], "{word}");
-        assert!(!t.tied && t.note.is_empty(), "{word}");
+        assert!(t.tie.is_none() && t.note.is_empty(), "{word}");
         for bad in [0, -1] {
             assert_eq!(
                 evaluate(&places(word, bad), &choices, &ballots),
@@ -108,7 +109,7 @@ fn a_further_place_needs_support() {
     let only_a = approvals(&[(&["a"], 3)]);
     let t = evaluate(&places("approval", 2), &choices, &only_a).unwrap();
     assert_eq!(winners(&t), ["a"]);
-    assert!(!t.tied);
+    assert!(t.tie.is_none());
     // A total of nothing or less fills no further place; the first place is as before.
     let mixed = [scores(&[("a", 5), ("b", 0), ("c", -3)])];
     let t = evaluate(&places("score", 3), &choices, &mixed).unwrap();
