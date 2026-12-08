@@ -11,6 +11,8 @@
 mod arguments;
 mod availability;
 mod ballot;
+#[cfg(feature = "condition")]
+pub mod condition;
 mod error;
 mod method;
 mod rank;

@@ -13,4 +13,14 @@ categories = ["algorithms"]
 
 [dependencies]
 fs-kernel-registry = { version = "0.5.4", registry = "freesynergy" }
+# The condition contract (feature `condition`).
+fs-interfaces = { version = "0.5.4", registry = "freesynergy", optional = true }
+fs-types = { version = "0.1.2", registry = "freesynergy", optional = true }
 thiserror = "2"
+
+[features]
+# The leaves `tally.passed` and `tally.consensus`.
+condition = ["dep:fs-interfaces", "dep:fs-types"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

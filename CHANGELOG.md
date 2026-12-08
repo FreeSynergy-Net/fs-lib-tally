@@ -2,6 +2,17 @@
 
 Version = tag; all crates of the workspace carry the same version (ADR 0064, number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.3.1
+
+### English
+
+- New feature `condition`: the leaves `tally.passed` (the method named a winner; with `choice`, that one) and `tally.consensus` (every ballot is for a winner) as conditions of the interface contract, read from the facts `condition::facts` makes of a result. No winner is `Open`. A ranking or scores do not say who is "for", so consensus stays `Open` there.
+- Written with the help of Claude (Anthropic).
+
+### Deutsch
+
+- Neues Feature `condition`: die Blätter `tally.passed` (das Verfahren nennt einen Sieger; mit `choice` diesen) und `tally.consensus` (jeder Stimmzettel ist für einen Sieger) als Bedingungen des Vertrags, gelesen aus den Angaben von `condition::facts`. Ohne Sieger `Open`; bei Rangfolge oder Punkten bleibt der Konsens `Open`. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.3.0
 
 ### English

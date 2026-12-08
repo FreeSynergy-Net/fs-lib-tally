@@ -1,0 +1,73 @@
+//! The leaf and its two tests.
+//!
+//! Pattern: Strategy – one [`Leaf`], what is asked of the result is the object [`Test`].
+
+use std::collections::BTreeMap;
+use std::future::ready;
+use std::marker::PhantomData;
+
+use fs_interfaces::object::{Answer, Condition, Dispatch, Verdict};
+use fs_types::Utc;
+
+use super::facts::Counted;
+
+/// Pattern: Strategy – one question to a counted result that HAS winners.
+pub(super) trait Test: 'static {
+    const KEY: &'static str;
+    fn answer(counted: &Counted, choice: Option<&str>) -> Answer;
+}
+
+/// The method named a winner (its own threshold, fixed before the vote); with `choice`, that one.
+pub(super) struct Passed;
+
+impl Test for Passed {
+    const KEY: &'static str = "tally.passed";
+
+    fn answer(counted: &Counted, choice: Option<&str>) -> Answer {
+        if choice.is_none_or(|c| counted.winners.contains_key(c)) {
+            Answer::Yes
+        } else {
+            Answer::No
+        }
+    }
+}
+
+/// A winner (with `choice`, that one) has EVERY ballot for it, 100 %.
+pub(super) struct Consensus;
+
+impl Test for Consensus {
+    const KEY: &'static str = "tally.consensus";
+
+    fn answer(counted: &Counted, choice: Option<&str>) -> Answer {
+        counted
+            .winners
+            .iter()
+            .filter(|(id, _)| choice.is_none_or(|c| c == id.as_str()))
+            .map(|(_, in_favour)| match in_favour {
+                None => Answer::Open,
+                Some(n) if *n < counted.ballots => Answer::No,
+                // Unanimous so far: nobody at all, or an answer not seen yet, decides nothing.
+                Some(_) if counted.ballots == 0 || counted.held_back > 0 => Answer::Open,
+                Some(_) => Answer::Yes,
+            })
+            .fold(Answer::No, Answer::or)
+    }
+}
+
+pub(super) struct Leaf<T: Test> {
+    pub test: PhantomData<T>,
+    pub choice: Option<String>,
+    pub about: BTreeMap<String, String>,
+}
+
+impl<T: Test> Condition for Leaf<T> {
+    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
+        let answer = match Counted::read(&self.about) {
+            Some(counted) if !counted.winners.is_empty() => {
+                T::answer(&counted, self.choice.as_deref())
+            }
+            _ => Answer::Open,
+        };
+        Box::pin(ready(answer))
+    }
+}

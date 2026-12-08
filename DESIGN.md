@@ -1,6 +1,6 @@
 # fs-tally: Design
 
-`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: it depends only on `thiserror` and the leaf crate `fs-kernel-registry`.
+`fs-tally` is the counting library of FreeSynergy: pure strategies over ballots. It is used by `fs-forms` (surveys, polls) and `fs-decisions` (decisions), and can be used by anyone: by default it depends only on `thiserror` and the leaf crate `fs-kernel-registry`; the feature `condition` adds the interface contract.
 
 ## Place in the family (whose data?)
 
@@ -24,6 +24,10 @@ Rules that do not bend:
 - Held-back answers (`evaluate_with_held_back`): if the answers that are not shown could change a decided result, nobody is named.
 - Schulze uses winning votes as the strength of a pairwise defeat; unranked choices are below every ranked one and equal to each other.
 - Systemic consensing is provisional: a choice missing from a ballot counts as resistance 10.
+
+## Conditions (feature `condition`)
+
+Pattern: Specification (leaves of the contract's Composite), Factory Method in a Registry. `tally.passed` and `tally.consensus` read only the `about.tally.` facts of `condition::facts`, never the bus. No winner or unreadable facts = `Open`. "For" is counted only where the gesture says it (single choice, approval); held-back answers keep unanimity `Open`.
 
 ## Tests
 

@@ -6,7 +6,7 @@
 
 ## What it can do today
 
-Latest tag: `v0.1.0`. The version in this tree is `0.3.0`; once it is in the registry `freesynergy`, use `fs-tally` with `version = "0.3"` and `registry = "freesynergy"`.
+Latest tag: `v0.1.0`. The version in this tree is `0.3.1`; once it is in the registry `freesynergy`, use `fs-tally` with `version = "0.3"` and `registry = "freesynergy"`.
 
 Four ballot forms: one choice, several approved choices, a ranking, a score per choice. Eleven methods:
 
@@ -29,6 +29,7 @@ Things to know:
 - A ballot with no content is not counted, whatever the method. A ballot the method cannot take (wrong form, unknown choice, a choice twice, a score outside its range) is an error that says why, never a guess; `check` answers the same for a single ballot.
 - Ties are never broken by chance: all tied winners are listed, or nothing is decided and the note says why.
 - `evaluate_with_held_back` takes the number of answers that exist but are not shown yet. If they could change a decided result, it says "not decided yet" instead of naming a winner.
+- With the feature `condition`, a result can be asked as a condition: `tally.passed` and `tally.consensus` (every ballot is for it); no winner means "not decided yet".
 - Date rule (`availability`): for a date poll with the answers Yes, If needed, No. `count_answers` counts the three apart, `best_window` suggests the window with the most commitments (Yes plus If needed, no weighting), then fewer "If needed", then the earliest; it suggests nothing when nobody committed. A person decides; this only suggests. As a method of the registry it is `availability` (0 = No, 1 = If needed, 2 = Yes).
 - Tests: the Schulze example of the 45 voters from the literature, an independent brute-force reference implementation of Schulze checked against the library on many pseudo-random ballot sets, the Condorcet property, and regression tests from review.
 
@@ -59,7 +60,7 @@ FreeSynergy is a family of programs that are free for everyone, forever, and tha
 
 ## Was heute geht
 
-Letzter Tag: `v0.1.0`. Die Version in diesem Baum ist `0.3.0`.
+Letzter Tag: `v0.1.0`. Die Version in diesem Baum ist `0.3.1`.
 
 Vier Stimmzettel-Formen: eine Wahl, mehrere gebilligte Wahlen, eine Rangfolge, eine Punktzahl je Auswahl. Elf Verfahren: Plurality (meiste Stimmen), Majority (mehr als die Hälfte), Supermajority (feste Mindest-Quote), Approval (meiste Zustimmungen), Score (höchste Punktsumme), Schulze (Beatpath), Instant Runoff (Letzter scheidet aus), Borda (Punkte nach Rang), Consent (kein schwerwiegender Einwand; Soziokratie) Systemisches Konsensieren (geringster Widerstand, 0 bis 10) und Availability (Terminumfrage, je Fenster 0 bis 2). Quellen stehen in der englischen Tabelle oben.
 
