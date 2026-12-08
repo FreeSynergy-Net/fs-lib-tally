@@ -12,9 +12,9 @@ keywords = ["voting", "tally", "schulze", "consent", "decision"]
 categories = ["algorithms"]
 
 [dependencies]
-fs-kernel-registry = { version = "0.5.4", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.6.0", registry = "freesynergy" }
 # The condition contract (feature `condition`).
-fs-interfaces = { version = "0.5.4", registry = "freesynergy", optional = true }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy", optional = true }
 fs-types = { version = "0.1.2", registry = "freesynergy", optional = true }
 sha2 = { version = "0.11", optional = true }
 thiserror = "2"

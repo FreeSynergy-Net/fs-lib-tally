@@ -2,13 +2,10 @@
 //!
 //! Pattern: Factory Method in a Registry – one generic maker, one registration per leaf.
 
-use std::collections::BTreeMap;
 use std::marker::PhantomData;
 
 use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{
-    ABOUT, Condition, ConditionMaker, ConditionSpec, Keyed, Refused, Registry,
-};
+use fs_interfaces::object::{Bound, Condition, ConditionMaker, Keyed, Makers, Refused, Registry};
 
 use super::leaf::{Consensus, Leaf, Passed, Test};
 
@@ -26,23 +23,16 @@ fn bad(detail: &str) -> Refusal {
 
 impl<T: Test> ConditionMaker for Maker<T> {
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
-    fn make(
-        &self,
-        spec: &ConditionSpec,
-        _makers: &Registry<dyn ConditionMaker>,
-    ) -> Result<Box<dyn Condition>, Refusal> {
-        if !spec.parts.is_empty() {
+    fn make(&self, bound: &Bound, _makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
+        if !bound.parts().is_empty() {
             return Err(bad("a tally leaf has no parts"));
         }
         let mut choice = None;
-        let mut about = BTreeMap::new();
-        for a in &spec.args {
-            let twice = match a.path.as_str() {
-                "choice" => choice.replace(a.text.clone()).is_some(),
-                p if p.starts_with(ABOUT) => about.insert(a.path.clone(), a.text.clone()).is_some(),
-                _ => return Err(bad("a tally leaf takes only `choice`")),
-            };
-            if twice {
+        for a in bound.args() {
+            if a.path != "choice" {
+                return Err(bad("a tally leaf takes only `choice`"));
+            }
+            if choice.replace(a.text.clone()).is_some() {
                 return Err(bad("an argument of a tally leaf is given once"));
             }
         }
@@ -52,7 +42,11 @@ impl<T: Test> ConditionMaker for Maker<T> {
         Ok(Box::new(Leaf::<T> {
             test: PhantomData,
             choice,
-            about,
+            about: bound
+                .facts()
+                .iter()
+                .map(|f| (f.path.clone(), f.text.clone()))
+                .collect(),
         }))
     }
 }

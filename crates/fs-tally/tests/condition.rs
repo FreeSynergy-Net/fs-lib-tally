@@ -19,25 +19,39 @@ fn every_registered_leaf_refuses_what_it_does_not_take() {
     for key in makers.keys() {
         seen += 1;
         let maker = makers.get(key).unwrap();
-        let takes = |s: &ConditionSpec| maker.make(s, &makers).is_ok();
-        let fact = ("about.tally.ballots", "1");
-        for good in [spec(key, &[]), spec(key, &[("choice", "a"), fact])] {
-            assert!(takes(&good), "{key}");
+        // Every description reaches a maker only through `about`, which refuses some by itself.
+        let takes = |s: &ConditionSpec, facts: &[Value]| {
+            s.about(facts)
+                .is_ok_and(|bound| maker.make(&bound, &makers).is_ok())
+        };
+        let fact = [Value::new("about.tally.ballots", "1")];
+        for (good, facts) in [
+            (spec(key, &[]), &[][..]),
+            (spec(key, &[("choice", "a")]), &fact[..]),
+        ] {
+            assert!(takes(&good, facts), "{key}");
             let mut unknown = good.clone();
             unknown
                 .args
                 .push(Value::new("fs-argument-nobody-takes", "1"));
-            assert!(!takes(&unknown), "{key}: an unknown argument");
+            assert!(!takes(&unknown, facts), "{key}: an unknown argument");
             let mut with_part = good.clone();
             with_part.parts.push(good.clone());
-            assert!(!takes(&with_part), "{key}: a part");
+            assert!(!takes(&with_part, facts), "{key}: a part");
             for argument in &good.args {
                 let mut twice = good.clone();
                 twice.args.push(argument.clone());
-                assert!(!takes(&twice), "{key}: {} twice", argument.path);
+                assert!(!takes(&twice, facts), "{key}: {} twice", argument.path);
+            }
+            for fact in facts {
+                let twice = [fact.clone(), fact.clone()];
+                assert!(!takes(&good, &twice), "{key}: {} twice", fact.path);
+                let mut stored = good.clone();
+                stored.args.push(fact.clone());
+                assert!(!takes(&stored, &[]), "{key}: {} stored", fact.path);
             }
         }
-        assert!(!takes(&spec(key, &[("choice", "")])), "{key}");
+        assert!(!takes(&spec(key, &[("choice", "")]), &[]), "{key}");
     }
     assert_eq!(seen, 2);
 }

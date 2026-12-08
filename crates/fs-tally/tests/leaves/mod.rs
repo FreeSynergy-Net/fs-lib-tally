@@ -24,7 +24,7 @@ pub async fn ask(stored: &ConditionSpec, about: &[Value]) -> Answer {
     let makers = makers();
     let bound = stored.about(about).unwrap();
     let made = makers
-        .get(&bound.kind)
+        .get(bound.kind())
         .unwrap()
         .make(&bound, &makers)
         .unwrap();

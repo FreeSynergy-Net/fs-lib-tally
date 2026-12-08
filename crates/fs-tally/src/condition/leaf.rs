@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::future::ready;
 use std::marker::PhantomData;
 
-use fs_interfaces::object::{Answer, Condition, Dispatch, Verdict};
+use fs_interfaces::object::{Answer, Answering, Condition, Dispatch};
 use fs_types::Utc;
 
 use super::facts::Counted;
@@ -82,7 +82,7 @@ pub(super) struct Leaf<T: Test> {
 }
 
 impl<T: Test> Condition for Leaf<T> {
-    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Answering<'a> {
         let answer = match Counted::read(&self.about) {
             Some(counted) if counted.closed => {
                 // A tied choice has not won, whichever leaf asks.
