@@ -27,4 +27,4 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@7fec7f18da3ed44726d4f6a91dd9462c54c058b1
         with:
           package: fs-tally
-          version: "0.3.1"
+          version: "0.4.0"
