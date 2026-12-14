@@ -1,7 +1,7 @@
 //! Consent and systemic consensing.
 mod common;
 use common::*;
-use fs_tally::Error;
+use fs_lib_tally::Error;
 
 #[test]
 fn consent_passes_without_objection() {

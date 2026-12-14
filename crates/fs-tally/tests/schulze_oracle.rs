@@ -4,7 +4,7 @@
 //! so a mistake in the library's widest-path loop cannot hide in the reference as well.
 mod common;
 use common::*;
-use fs_tally::Ballot;
+use fs_lib_tally::Ballot;
 
 /// Example of Schulze's paper (45 voters, five candidates): E wins; the order is E, A, C, B, D.
 #[test]

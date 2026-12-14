@@ -8,7 +8,7 @@
 
 mod common;
 use common::{evaluate, ids, method, order, rank, scores, value, winners};
-use fs_tally::{AnswerCount, Ballot, Error, best_window, count_answers};
+use fs_lib_tally::{AnswerCount, Ballot, Error, best_window, count_answers};
 
 const NO: i32 = 0;
 const IF_NEEDED: i32 = 1;

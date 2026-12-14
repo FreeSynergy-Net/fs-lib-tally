@@ -1,7 +1,7 @@
 //! Majority and supermajority.
 mod common;
 use common::*;
-use fs_tally::Error;
+use fs_lib_tally::Error;
 
 #[test]
 fn exactly_half_is_not_a_majority() {

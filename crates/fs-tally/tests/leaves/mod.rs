@@ -3,9 +3,9 @@
 
 use fs_interfaces::module::Value;
 use fs_interfaces::object::{Answer, ConditionMaker, ConditionSpec, Registry, Router};
-use fs_tally::condition::register;
-use fs_tally::{Arguments, Ballot, Tally, evaluate, methods};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
+use fs_lib_tally::condition::register;
+use fs_lib_tally::{Arguments, Ballot, Tally, evaluate, methods};
 
 pub fn makers() -> Registry<dyn ConditionMaker> {
     let mut makers = Registry::new();

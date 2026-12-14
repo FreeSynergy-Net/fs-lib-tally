@@ -1,7 +1,7 @@
 //! The words of the registry, the arguments each method takes and the score ranges it fixes.
 mod common;
 use common::*;
-use fs_tally::{Arguments, Error, evaluate_with_held_back, methods};
+use fs_lib_tally::{Arguments, Error, evaluate_with_held_back, methods};
 
 #[test]
 fn the_eleven_words() {
@@ -48,7 +48,7 @@ fn a_method_refuses_an_argument_it_does_not_know() {
         );
         assert_eq!(m.check_arguments(&Arguments::new()), Ok(()));
         let c = ids(&["a"]);
-        assert!(fs_tally::evaluate(m, &extra, &c, &[]).is_err());
+        assert!(fs_lib_tally::evaluate(m, &extra, &c, &[]).is_err());
         assert!(evaluate_with_held_back(m, &extra, &c, &[], 1).is_err());
     }
 }

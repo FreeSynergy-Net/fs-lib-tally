@@ -1,9 +1,9 @@
 //! Held-back answers: exact boundaries of every override.
 mod common;
 use common::*;
-use fs_tally::methods;
+use fs_lib_tally::methods;
 
-fn decided(m: &Method, c: &[String], b: &[fs_tally::Ballot], held: usize) -> bool {
+fn decided(m: &Method, c: &[String], b: &[fs_lib_tally::Ballot], held: usize) -> bool {
     !evaluate_with_held_back(m, c, b, held)
         .unwrap()
         .winners
@@ -77,7 +77,7 @@ fn other_methods_use_the_conservative_default() {
     let t = evaluate(&method("borda"), &c, &b).unwrap();
     let all = methods();
     let score = all.get("score").unwrap();
-    let none = fs_tally::Arguments::new();
+    let none = fs_lib_tally::Arguments::new();
     assert!(score.held_back_can_change(&none, &t, 50, 1));
     assert!(!score.held_back_can_change(&none, &t, 50, 0));
 }

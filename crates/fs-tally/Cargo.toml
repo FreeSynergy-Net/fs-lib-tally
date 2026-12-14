@@ -1,5 +1,5 @@
 [package]
-name = "fs-tally"
+name = "fs-lib-tally"
 description = "Counting methods for votes and decisions: eleven pure methods (plurality, majority, supermajority, approval, score, Schulze, instant runoff, Borda, consent, systemic consensing, date poll availability), no storage"
 version.workspace = true
 edition.workspace = true
@@ -15,13 +15,13 @@ categories = ["algorithms"]
 fs-kernel-registry = { version = "0.6.0", registry = "freesynergy" }
 # The condition contract (feature `condition`).
 fs-interfaces = { version = "0.6.0", registry = "freesynergy", optional = true }
-fs-types = { version = "0.1.2", registry = "freesynergy", optional = true }
+fs-kernel-types = { version = "0.1.2", registry = "freesynergy", optional = true }
 sha2 = { version = "0.11", optional = true }
 thiserror = "2"
 
 [features]
 # The leaves `tally.passed` and `tally.consensus`.
-condition = ["dep:fs-interfaces", "dep:fs-types"]
+condition = ["dep:fs-interfaces", "dep:fs-kernel-types"]
 # Checkable lot orders (`lot`, `chance`) from a seed the caller brings.
 lots = ["dep:sha2"]
 

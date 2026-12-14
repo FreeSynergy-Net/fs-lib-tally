@@ -4,8 +4,8 @@
 mod leaves;
 
 use fs_interfaces::object::Answer;
-use fs_tally::condition::facts;
-use fs_tally::{Arguments, Ballot, evaluate, methods};
+use fs_lib_tally::condition::facts;
+use fs_lib_tally::{Arguments, Ballot, evaluate, methods};
 use leaves::{ask, both, choices, count, singles, spec};
 
 #[tokio::test]

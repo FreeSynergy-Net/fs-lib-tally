@@ -1,7 +1,7 @@
 //! One ballot set under several methods; permutation independence.
 mod common;
 use common::*;
-use fs_tally::Ballot;
+use fs_lib_tally::Ballot;
 
 /// 6x A>B>C, 1x B>A>C, 3x B>C>A, 5x C>B>A (15 ballots).
 fn ballots() -> Vec<Ballot> {

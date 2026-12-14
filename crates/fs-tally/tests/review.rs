@@ -2,7 +2,7 @@
 
 mod common;
 use common::{evaluate, method};
-use fs_tally::{Ballot, Error};
+use fs_lib_tally::{Ballot, Error};
 
 fn ss(v: &[&str]) -> Vec<String> {
     v.iter().map(ToString::to_string).collect()

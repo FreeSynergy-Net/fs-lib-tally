@@ -1,7 +1,7 @@
 //! The argument `places`: a tie is more choices at the cut line than places asked.
 mod common;
 use common::*;
-use fs_tally::{Arguments, Ballot, Error, methods};
+use fs_lib_tally::{Arguments, Ballot, Error, methods};
 
 fn places(word: &'static str, n: i64) -> Method {
     Method {

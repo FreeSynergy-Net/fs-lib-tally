@@ -1,7 +1,7 @@
 //! Plurality and the errors shared by all methods.
 mod common;
 use common::*;
-use fs_tally::Error;
+use fs_lib_tally::Error;
 
 #[test]
 fn most_votes_wins() {

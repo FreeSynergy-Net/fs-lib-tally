@@ -5,8 +5,8 @@ mod leaves;
 
 use fs_interfaces::module::Value;
 use fs_interfaces::object::{Answer, ConditionSpec};
-use fs_tally::condition::facts;
-use fs_tally::{Arguments, Ballot, evaluate_with_held_back, methods};
+use fs_lib_tally::condition::facts;
+use fs_lib_tally::{Arguments, Ballot, evaluate_with_held_back, methods};
 use leaves::{ask, both, choices, count, makers, singles, spec};
 
 /// Every leaf the registry holds, so a new one is checked without being listed here. The rows are those of the

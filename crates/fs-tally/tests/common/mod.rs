@@ -1,7 +1,7 @@
 //! Shared helpers for the integration tests.
 #![allow(dead_code)]
 
-use fs_tally::{Arguments, Ballot, Result, Tally, methods};
+use fs_lib_tally::{Arguments, Ballot, Result, Tally, methods};
 
 pub fn ids(v: &[&str]) -> Vec<String> {
     v.iter().map(|s| (*s).to_owned()).collect()
@@ -79,11 +79,11 @@ pub fn supermajority(threshold_percent: i64) -> Method {
     }
 }
 
-/// `fs_tally::evaluate` with the method taken from the registry.
+/// `fs_lib_tally::evaluate` with the method taken from the registry.
 pub fn evaluate(m: &Method, choices: &[String], ballots: &[Ballot]) -> Result<Tally> {
     let methods = methods();
     let found = methods.get(m.word).expect("registered word");
-    fs_tally::evaluate(found, &m.arguments, choices, ballots)
+    fs_lib_tally::evaluate(found, &m.arguments, choices, ballots)
 }
 
 pub fn evaluate_with_held_back(
@@ -94,5 +94,5 @@ pub fn evaluate_with_held_back(
 ) -> Result<Tally> {
     let methods = methods();
     let found = methods.get(m.word).expect("registered word");
-    fs_tally::evaluate_with_held_back(found, &m.arguments, choices, ballots, held_back)
+    fs_lib_tally::evaluate_with_held_back(found, &m.arguments, choices, ballots, held_back)
 }

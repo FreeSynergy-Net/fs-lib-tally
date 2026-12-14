@@ -1,7 +1,7 @@
 //! `check` says why one ballot is refused, for every method of the registry.
 mod common;
 use common::{ids, multi, ranking, scores, single};
-use fs_tally::{Arguments, Ballot, Error, evaluate, methods};
+use fs_lib_tally::{Arguments, Ballot, Error, evaluate, methods};
 
 /// One good ballot per ballot form, and the empty one of each list form.
 fn all_forms() -> [Ballot; 4] {

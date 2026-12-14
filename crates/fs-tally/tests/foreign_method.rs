@@ -2,7 +2,7 @@
 //! It builds its result with `Tally::new` and `OptionResult::new` (both structs are
 //! `#[non_exhaustive]`, so a literal is not possible here).
 
-use fs_tally::{
+use fs_lib_tally::{
     Arguments, Ballot, DecisionMethod, Error, Keyed, OptionResult, Refused, Result, Tally,
     evaluate, methods,
 };

@@ -1,7 +1,7 @@
 //! Approval, score, borda.
 mod common;
 use common::*;
-use fs_tally::Ballot;
+use fs_lib_tally::Ballot;
 
 #[test]
 fn approval_counts_and_empty_ballot_is_valid() {

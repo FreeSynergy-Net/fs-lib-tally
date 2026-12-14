@@ -4,8 +4,8 @@
 //! Redo one pick: `{ printf '%s\x01' "$SEED"; printf '\0\0\0\0\0\0\0\0'; } | sha256sum`, the hash modulo 5.
 #![cfg(feature = "lots")]
 
-use fs_tally::lots::{RULE, lot_orders};
-use fs_tally::{Arguments, Ballot, Error, evaluate, methods};
+use fs_lib_tally::lots::{RULE, lot_orders};
+use fs_lib_tally::{Arguments, Ballot, Error, evaluate, methods};
 
 const SEED: &[u8] = b"FreeSynergy draw test vector 001";
 
