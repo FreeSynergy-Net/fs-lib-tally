@@ -15,7 +15,7 @@ categories = ["algorithms"]
 fs-kernel-registry = { version = "0.6.0", registry = "freesynergy" }
 # The condition contract (feature `condition`).
 fs-interfaces = { version = "0.6.0", registry = "freesynergy", optional = true }
-fs-kernel-types = { version = "0.1.2", registry = "freesynergy", optional = true }
+fs-kernel-types = { version = "0.1.12", registry = "freesynergy", optional = true }
 sha2 = { version = "0.11", optional = true }
 thiserror = "2"
 

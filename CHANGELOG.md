@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version (ADR 0064, number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.4.1
+
+- Renamed (name wave, stage 2): `fs-tally` is now `fs-lib-tally`. The version line continues (0.4.0 -> 0.4.1); each old name will get one generated pointer version 0.4.1 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.4.0
 
 ### English
