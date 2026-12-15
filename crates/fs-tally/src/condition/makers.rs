@@ -18,7 +18,7 @@ impl<T: Test> Keyed for Maker<T> {
 }
 
 fn bad(detail: &str) -> Refusal {
-    Refusal::of("bad-arguments", 400, detail)
+    Refusal::from_wire("bad-arguments", 400, detail, None)
 }
 
 impl<T: Test> ConditionMaker for Maker<T> {
