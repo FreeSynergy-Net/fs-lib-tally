@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use fs_interfaces::module::Value;
+use fs_kernel_interfaces::module::Value;
 
 use crate::{Ballot, Tally};
 

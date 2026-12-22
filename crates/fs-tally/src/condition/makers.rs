@@ -4,8 +4,10 @@
 
 use std::marker::PhantomData;
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{Bound, Condition, ConditionMaker, Keyed, Makers, Refused, Registry};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{
+    Bound, Condition, ConditionMaker, Keyed, Makers, Refused, Registry,
+};
 
 use super::leaf::{Consensus, Leaf, Passed, Test};
 

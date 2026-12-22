@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace carry the same version (ADR 0064, number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## Unreleased
+
+- Changed (AI-written, Claude Sonnet 5.5, C9; move 6 pin round): feature `condition` now builds on `fs-kernel-types` 0.2.5 and `fs-kernel-interfaces` 0.8.6 (the crates `fs-types` and `fs-interfaces` are retired names); the Rust paths in the condition code and its tests follow. The leaves and the counting are unchanged. `fs-kernel-registry` moves to 0.8.6 with them (one family).
+
 ## 0.4.0
 
 ### English

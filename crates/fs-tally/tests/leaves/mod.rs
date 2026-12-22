@@ -1,11 +1,11 @@
 //! What both test files of the leaves share: a leaf made, bound to facts and asked.
 #![allow(dead_code)] // each test file takes what it needs
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{Answer, ConditionMaker, ConditionSpec, Registry, Router};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{Answer, ConditionMaker, ConditionSpec, Registry, Router};
+use fs_kernel_types::Utc;
 use fs_tally::condition::register;
 use fs_tally::{Arguments, Ballot, Tally, evaluate, methods};
-use fs_types::Utc;
 
 pub fn makers() -> Registry<dyn ConditionMaker> {
     let mut makers = Registry::new();

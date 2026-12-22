@@ -3,8 +3,8 @@
 
 mod leaves;
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{Answer, ConditionSpec};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{Answer, ConditionSpec};
 use fs_tally::condition::facts;
 use fs_tally::{Arguments, Ballot, evaluate_with_held_back, methods};
 use leaves::{ask, both, choices, count, makers, singles, spec};

@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use std::future::ready;
 use std::marker::PhantomData;
 
-use fs_interfaces::object::{Answer, Answering, Condition, Dispatch};
-use fs_types::Utc;
+use fs_kernel_interfaces::object::{Answer, Answering, Condition, Dispatch};
+use fs_kernel_types::Utc;
 
 use super::facts::Counted;
 
